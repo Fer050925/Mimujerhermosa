@@ -1,0 +1,43 @@
+name: Generar cartas.json
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "Sorpresa/**"
+      - "!Sorpresa/cartas.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-cartas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Generar Sorpresa/cartas.json
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const dir = path.join("Sorpresa");
+          const files = fs.existsSync(dir)
+            ? fs.readdirSync(dir)
+                .filter(f => f.endsWith(".html") && f.toLowerCase() !== "menu.html")
+                .sort((a, b) => a.localeCompare(b, "es"))
+            : [];
+          fs.writeFileSync(path.join(dir, "cartas.json"), JSON.stringify(files, null, 2) + "\n");
+          '
+
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Sorpresa/cartas.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Actualizar Sorpresa/cartas.json"
+            git push
+          fi
