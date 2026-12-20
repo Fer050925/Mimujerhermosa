@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -51,7 +50,7 @@
 		<header>
 			<div class="ornament">♡ · ♡ · ♡</div>
 			<h1>Nuestros recuerdos amor mio</h1>
-			<p>Un pequeño lugar para volver a abrir cada cartita y recuerdo que he te dado con todo el amor durante este tiempo.</p>
+			<p>Un pequeño lugar para volver a abrir cada cartita y recuerdo que te he dado con todo el amor durante este tiempo.</p>
 		</header>
 
 		<div id="status" role="status">Cartitas disponibles</div>
@@ -63,22 +62,6 @@
 	</section>
 
 	<script>
-		
-		async function cargarCartas() {
-  try {
-    const res = await fetch("./cartas.json", { cache: "no-store" });
-    if (res.ok) {
-      const archivos = await res.json();
-      if (Array.isArray(archivos) && archivos.length > 0) {
-        renderizarCartas(archivos); // Usa aquí tu función actual que crea las tarjetas
-        return;
-      }
-    }
-  } catch (e) {
-    // Si estás en local (file://), sigue con tu lógica anterior
-  }
-  // Tu código anterior de detección local...
-}
 		const cards = document.getElementById('cards');
 		const status = document.getElementById('status');
 		const params = new URLSearchParams(location.search);
@@ -109,48 +92,75 @@
 
 		async function findCartitas() {
 			const found = new Map(entries.map(entry => [entry.url, entry.name]));
-			const visitedFolders = new Set();
 
-			async function scanFolder(folder) {
-				const folderPath = folder.pathname;
-				if (visitedFolders.has(folderPath)) return;
-				visitedFolders.add(folderPath);
-
-				try {
-					const response = await fetch(folder, { cache: 'no-store' });
-					if (!response.ok) return;
-
-					const html = await response.text();
-					const documentListing = new DOMParser().parseFromString(html, 'text/html');
-					const subfolders = [];
-
-					for (const link of documentListing.querySelectorAll('a[href]')) {
-						const rawHref = link.getAttribute('href');
-						const url = new URL(rawHref, folder);
-						if (url.origin !== location.origin || !url.pathname.startsWith(folderUrl.pathname)) continue;
-						if (url.pathname === folderUrl.pathname && url.search === '') continue;
-
-						const pathName = decodeURIComponent(url.pathname);
-						const fileName = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '').toLowerCase();
-						const isFolder = url.pathname.endsWith('/') || (!/\.[^/.]+$/.test(pathName) && rawHref && !rawHref.startsWith('#'));
-
-						if (isFolder) {
-							if (!url.pathname.endsWith('/')) url.pathname += '/';
-							subfolders.push(url);
-							continue;
+			// 1. Intentar leer cartas.json (GitHub Pages)
+			try {
+				const res = await fetch('./cartas.json', { cache: 'no-store' });
+				if (res.ok) {
+					const list = await res.json();
+					if (Array.isArray(list)) {
+						for (const item of list) {
+							const rawPath = typeof item === 'string' ? item : item?.url;
+							if (!rawPath) continue;
+							const url = new URL(rawPath, folderUrl);
+							const fileName = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '');
+							const lower = fileName.toLowerCase();
+							if (!/\.html?$/i.test(lower) || lower === menuName || lower === 'index.html') continue;
+							const name = typeof item === 'object' && item?.name ? item.name : readableName(fileName);
+							if (!found.has(url.href)) found.set(url.href, name);
 						}
-
-						if (!/\.html?$/i.test(fileName) || fileName === menuName || fileName === 'index.html') continue;
-						if (!found.has(url.href)) found.set(url.href, readableName(fileName));
 					}
-
-					await Promise.all(subfolders.map(scanFolder));
-				} catch (_) {
-					// El listado automático no está disponible en algunos navegadores o con archivos locales.
 				}
+			} catch (_) {
+				// Si no existe cartas.json, continúa con el escaneo local.
 			}
 
-			await scanFolder(folderUrl);
+			// 2. Respaldo para servidor local si no se encontraron cartas en el JSON
+			if (found.size === 0) {
+				const visitedFolders = new Set();
+
+				async function scanFolder(folder) {
+					const folderPath = folder.pathname;
+					if (visitedFolders.has(folderPath)) return;
+					visitedFolders.add(folderPath);
+
+					try {
+						const response = await fetch(folder, { cache: 'no-store' });
+						if (!response.ok) return;
+
+						const html = await response.text();
+						const documentListing = new DOMParser().parseFromString(html, 'text/html');
+						const subfolders = [];
+
+						for (const link of documentListing.querySelectorAll('a[href]')) {
+							const rawHref = link.getAttribute('href');
+							const url = new URL(rawHref, folder);
+							if (url.origin !== location.origin || !url.pathname.startsWith(folderUrl.pathname)) continue;
+							if (url.pathname === folderUrl.pathname && url.search === '') continue;
+
+							const pathName = decodeURIComponent(url.pathname);
+							const fileName = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '').toLowerCase();
+							const isFolder = url.pathname.endsWith('/') || (!/\.[^/.]+$/.test(pathName) && rawHref && !rawHref.startsWith('#'));
+
+							if (isFolder) {
+								if (!url.pathname.endsWith('/')) url.pathname += '/';
+								subfolders.push(url);
+								continue;
+							}
+
+							if (!/\.html?$/i.test(fileName) || fileName === menuName || fileName === 'index.html') continue;
+							if (!found.has(url.href)) found.set(url.href, readableName(fileName));
+						}
+
+						await Promise.all(subfolders.map(scanFolder));
+					} catch (_) {
+						// El listado automático no está disponible en algunos navegadores o con archivos locales.
+					}
+				}
+
+				await scanFolder(folderUrl);
+			}
+
 			return [...found].map(([url, name]) => ({ name, url }));
 		}
 
@@ -189,8 +199,9 @@
 			});
 		}
 
-		findCartitas().then(render);
+		if (!openPage) {
+			findCartitas().then(render);
+		}
 	</script>
 </body>
 </html>
-
