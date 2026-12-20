@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para ti, mi amor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      background-color: #eef1ea;
+      color: #2c3028;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .pantalla-bienvenida {
+      background-color: #fbfcfa;
+      max-width: 440px;
+      width: 100%;
+      padding: 48px 35px;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(72, 84, 54, 0.08);
+      border: 1px solid #d5dccb;
+      text-align: center;
+    }
+
+    .pantalla-bienvenida p {
+      margin: 0 0 28px 0;
+      font-size: 18px;
+      line-height: 1.7;
+      color: #464e3d;
+      text-align: center;
+    }
+
+    .btn-entrar {
+      background-color: #556442;
+      color: #ffffff;
+      border: none;
+      padding: 14px 30px;
+      min-height: 44px;
+      font-size: 16px;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-entrar:hover {
+      background-color: #424f33;
+      transform: translateY(-1px);
+    }
+
+    .carta {
+      display: none;
+      background-color: #fbfcfa;
+      max-width: 600px;
+      width: 100%;
+      padding: 50px 45px;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(72, 84, 54, 0.08);
+      border: 1px solid #d5dccb;
+      border-top: 5px solid #6b7d54;
+      line-height: 1.85;
+      font-size: 17px;
+      animation: aparecer 0.5s ease;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fecha {
+      text-align: right;
+      font-size: 14px;
+      color: #778368;
+      margin-bottom: 30px;
+      font-style: italic;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: normal;
+      color: #4b593b;
+      margin-bottom: 25px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e1e6da;
+      line-height: 1.35;
+    }
+
+    p {
+      margin-bottom: 20px;
+      text-align: left;
+      overflow-wrap: break-word;
+    }
+
+    .destacado {
+      color: #4f5e3e;
+      font-style: italic;
+      background-color: #f1f5ec;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .firma {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #e1e6da;
+      text-align: right;
+      font-size: 18px;
+      color: #4b593b;
+    }
+
+    .firma .posdata {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 14px;
+      color: #6f7c5f;
+      font-style: italic;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 20px 14px;
+      }
+
+      .pantalla-bienvenida {
+        padding: 34px 20px;
+      }
+
+      .pantalla-bienvenida p {
+        font-size: 17px;
+      }
+
+      .btn-entrar {
+        width: 100%;
+      }
+
+      .carta {
+        padding: 28px 20px;
+        font-size: 16px;
+        line-height: 1.75;
+      }
+
+      h1 {
+        font-size: 21px;
+      }
+
+      .firma {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section id="bienvenida" class="pantalla-bienvenida">
+    <p>Hola mamiiiiiiii, mi amor. mi ojitos hermosos<br>Tengo algo para ti.</p>
+    <button type="button" class="btn-entrar" onclick="abrirCarta()">Leer carta</button>
+  </section>
+
+  <main id="carta" class="carta">
+    <div class="fecha">Un día más amando al amor de mi vida</div>
+
+    <h1>Esto es para mi mujercita, con mucho cariño</h1>
+
+    <p>
+      Hoy quise detenerme un momento en medio de la rutina para escribirte esto, porque a veces los días pasan tan rápido que damos por sentado lo más importante: lo profundamente feliz que soy de tenerte a mi lado.
+    </p>
+
+    <p>
+      No necesito una fecha especial para recordarte lo mucho que te amo, pero sí necesito que sepas que eres mi lugar seguro, mi calma en los días difíciles y la razón por la que me esfuerzo tanto día con día para dar lo mejor de mí y darte todo lo que te mereces. Admiro la mujer que eres, tu fuerza, tu forma de cuidar lo nuestro y la luz que pones en cada cosa que haces.
+    </p>
+
+    <p>
+      Si pudiera volver a elegir y encontrarte en esa pelea de robots y haberte mandado el mensaje para conocer el amor de mi vida, <span class="destacado">lo haría una y mil veces más</span>, sin dudarlo un segundo. Gracias por estar siempre conmigo, por tu paciencia, por tus abrazos y por hacerme sentir el hombre más afortunado del mundo.
+    </p>
+
+    <p>
+      No importa la distancia, ni los problemas que enfrentemos, ni los días difíciles que puedan venir. Lo que importa es que estamos juntos, y eso es lo único que necesito para ser feliz. Cada momento contigo es mi reinicio, muero por abrazarte y sentirme el hombre más afortunado al tenerte en mi vida.
+    </p>
+
+    <p>
+      Basta con mirar esos ojitos tan hermosos y ver tu sonrisa para darme cuenta de que todo vale la pena, darme cuenta de que esos ojitos son los que quiero ver toda mi vida hasta mi último suspiro y seguirme esforzando todos los días para tener la relación tan bonita que tenemos.
+    </p>
+
+    <p>
+      Te amo hoy, mañana y en cada etapa que nos falte por vivir juntos.
+    </p>
+
+    <div class="firma">
+      Con todo mi amor,<br>
+      <strong>Tu futuro esposo</strong><br>
+      <span class="posdata">Al hombre que amas pero a veces te desesperas</span>
+    </div>
+  </main>
+
+  <script>
+    function abrirCarta() {
+      document.getElementById('bienvenida').style.display = 'none';
+      document.getElementById('carta').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5 Meses Juntos ❤️</title>
+    <style>
+        /* --- FUENTES Y VARIABLES --- */
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;500;700&display=swap');
+
+        :root {
+            --bg-color: #fff0f3;
+            --primary: #ff4d6d;
+            --secondary: #ffccd5;
+            --success: #80b918;
+            --text: #590d22;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe5ec 100%);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; 
+            justify-content: flex-start; 
+            overflow-x: hidden; color: var(--text);
+            user-select: none;
+            padding-bottom: 50px;
+        }
+
+        /* --- FONDO ANIMADO --- */
+        .bg-element {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1; overflow: hidden;
+        }
+        .heart-bg {
+            position: absolute; color: rgba(255, 77, 109, 0.15);
+            animation: float 15s infinite linear;
+        }
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- ESCENAS GENERAL --- */
+        .scene {
+            display: flex; flex-direction: column; align-items: center;
+            width: 100%; transition: 0.5s;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- ACTO 1: EL SOBRE --- */
+        .envelope-box {
+            position: relative; width: 280px; height: 180px;
+            background: #ff8fa3; cursor: pointer;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            margin-top: 180px;
+            transition: transform 0.3s;
+        }
+        
+        .flap {
+            position: absolute; top: 0; left: 0; width: 0; height: 0;
+            border-left: 140px solid transparent; border-right: 140px solid transparent;
+            border-top: 100px solid #ff758f;
+            transform-origin: top; transition: 0.6s; z-index: 5;
+        }
+        
+        .pocket {
+            position: absolute; bottom: 0; left: 0; width: 0; height: 0;
+            border-left: 140px solid #ff8fa3; border-right: 140px solid #ff8fa3;
+            border-top: 90px solid transparent; border-bottom: 90px solid #ff758f;
+            border-radius: 0 0 10px 10px; z-index: 4;
+        }
+
+        .letter {
+            position: absolute; bottom: 0; left: 10px; right: 10px;
+            height: 160px; background: white; padding: 15px;
+            transition: 0.6s ease-in-out; z-index: 3; 
+            font-family: 'Dancing Script'; font-size: 1.15rem; line-height: 1.4;
+            overflow-y: auto; border-radius: 5px;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+        }
+
+        .envelope-box.open .flap { transform: rotateX(180deg); z-index: 1; }
+        .envelope-box.open .letter { transform: translateY(-120px); height: 340px; z-index: 6; }
+
+        .btn-action {
+            margin-top: 20px; padding: 12px 30px;
+            background: var(--primary); color: white; border: none;
+            border-radius: 50px; font-weight: bold; font-size: 1rem;
+            cursor: pointer; animation: popIn 0.5s;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+            z-index: 10;
+        }
+
+        /* --- ACTO 2: SOPA DE LETRAS --- */
+        #scene-game { width: 95%; max-width: 420px; margin-top: 20px; }
+        h2 { font-family: 'Dancing Script'; font-size: 2.2rem; color: var(--primary); margin: 10px 0; text-align: center; line-height: 1.2;}
+
+        .word-container {
+            display: flex; flex-wrap: wrap; justify-content: center;
+            gap: 8px; margin-bottom: 15px;
+        }
+
+        .word-tag {
+            background: white; padding: 5px 10px; border-radius: 12px;
+            font-size: 0.8rem; border: 1px solid var(--secondary);
+            transition: 0.3s;
+        }
+        .word-tag.done { background: var(--success); color: white; border-color: var(--success); text-decoration: line-through; }
+
+        .game-grid {
+            display: grid; grid-template-columns: repeat(12, 1fr);
+            gap: 3px; background: rgba(255,255,255,0.6); padding: 8px;
+            border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            width: 100%; box-sizing: border-box;
+        }
+
+        /* --- ESTILOS DEL RAMO REALISTA --- */
+        #scene-flowers { width: 100%; text-align: center; margin-top: 30px; }
+        
+        .bouquet-container {
+            position: relative;
+            width: 320px; /* Un poco más ancho */
+            height: 400px;
+            margin: 0 auto;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2)); /* Sombra realista al ramo entero */
+        }
+
+        /* Animación de rebote suave */
+        .flower-item {
+            transform-origin: bottom center;
+            transform: scale(0);
+            animation: bloomEffect 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes bloomEffect {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .cell {
+            aspect-ratio: 1; background: white; display: flex;
+            justify-content: center; align-items: center;
+            font-weight: bold; font-size: 0.85rem; border-radius: 3px;
+            cursor: pointer; transition: 0.2s;
+        }
+        .cell.selected { background: var(--secondary); color: var(--text); }
+        .cell.solved { background: var(--success); color: white; animation: pulse 0.5s; }
+
+        /* --- ACTO NUEVO: RAMO DE FLORES --- */
+        #scene-flowers { width: 100%; text-align: center; margin-top: 30px;}
+        
+        .bouquet-container {
+            position: relative;
+            width: 300px;
+            height: 350px;
+            margin: 0 auto;
+        }
+
+        /* Animación para que las flores crezcan */
+        .flower-group {
+            transform-origin: bottom center;
+            transform: scale(0);
+            animation: growFlower 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes growFlower {
+            to { transform: scale(1); }
+        }
+
+        /* --- ACTO 3: COLOREAR --- */
+        #scene-coloring { width: 95%; max-width: 400px; margin-top: 20px; text-align: center; }
+        
+        .drawing-area {
+            background: white; border-radius: 15px;
+            padding: 20px; margin: 10px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        svg { width: 100%; height: auto; max-height: 350px; touch-action: none; }
+        path, circle, ellipse { transition: fill 0.3s; cursor: pointer; stroke: #333; stroke-width: 2; }
+        
+        .palette {
+            display: flex; justify-content: center; gap: 10px;
+            margin-bottom: 15px; flex-wrap: wrap;
+        }
+        
+        .color-swatch {
+            width: 35px; height: 35px; border-radius: 50%;
+            cursor: pointer; border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .color-swatch.active { transform: scale(1.2); border-color: #333; }
+
+        #final-message-container {
+            display: none; position: fixed; top: 0; left: 0; 
+            width: 100%; height: 100%; background: rgba(0,0,0,0.8);
+            z-index: 100; justify-content: center; align-items: center;
+        }
+
+        .final-card {
+            background: white; padding: 30px; border-radius: 20px;
+            width: 80%; max-width: 300px; text-align: center;
+            animation: popIn 0.5s;
+        }
+
+        @keyframes popIn { from {transform: scale(0);} to {transform: scale(1);} }
+        @keyframes pulse { 0% {transform: scale(1);} 50% {transform: scale(1.1);} 100% {transform: scale(1);} }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-element" id="bg-layer"></div>
+
+    <div id="scene-envelope" class="scene">
+        <p style="margin-top: 20px; font-weight: 500; font-size: 1.2rem;">Para: El amor de mi vidaaaaa ❤️</p>
+        <p style="font-size: 0.8rem; opacity: 0.8;">(Abre tu sorpresa)</p>
+        
+        <div class="envelope-box" id="envelope" onclick="openLetter()">
+            <div class="flap"></div>
+            <div class="pocket"></div>
+           <div class="letter">
+                <p>Léelo con calma, es todo lo que mi corazón siente por ti</p>
+                <p>
+                    Pero antes de empezar quiero confesarte algo:<br><br>
+                    No hay un solo instante en que deje de pensar en ti.
+                </p>
+                <p><strong>Felices 5 Meses Prechochaaaaaaa</strong><br><br>
+                He sido tan feliz durante los mejores 5 meses de mi vida.<br>
+                Tu sonrisa no solo es muy hermosa, ilumina y hace que mis ojos al saber
+                que todo estara bien.<br><br>
+                Las pijamadas reales amor son  mi refugio, escucharte sonreir o reir es de mi
+                parte favorita de mi dia, es lo que necesito para sentirme
+                que estoy en el lugar que siempre quise estar.<br><br>
+                Estoy muy orgulloso de la mujer que eres. Te admiro mas de las 
+                palabras puedan decir. Gracias por elejirme, por dejarme cuidarte 
+                y mejorar mi mundo con tu sola existencia.<br><br>
+                Prometo estar siempre contigo en las buenas
+                y en las malas, necesito que nunca se te olvide que<br><br>
+                <strong>SIEMPRE SIEMPREEEE JUNTITOSSSSSS </strong> 
+                <br><br>
+                <strong>Te Amooooo con toda mi alma❤️❤️❤️</strong>
+                <br><br>
+                Atte. Agustino    
+            </p>
+            </div>
+        </div>
+        <button class="btn-action hidden" id="btn-to-game" onclick="changeScene('scene-envelope', 'scene-game')">Siguiente Sorpresa ✨</button>
+    </div>
+
+    <div id="scene-game" class="scene hidden">
+        <h2>Sopa de Letras</h2>
+        <p style="font-size: 0.85rem; text-align: center; margin-bottom: 15px;">
+            ¡Encuentra nuestras palabras clave!
+        </p>
+        
+        <div class="word-container" id="word-list"></div>
+        <div class="game-grid" id="grid"></div>
+
+        <div id="game-success" class="hidden" style="margin-top: 20px; text-align: center;">
+            <p style="font-weight: bold; color: var(--success);">¡Lo lograste mi amor!</p>
+            <button class="btn-action" onclick="changeScene('scene-game', 'scene-flowers')">Ver mi proximo regalo 💐</button>
+        </div>
+    </div>
+
+    <div id="scene-flowers" class="scene hidden">
+        <h2 style="padding: 0 15px; font-family: 'Dancing Script'; margin-bottom: 0;">Antes de continuar</h2>
+        <h2 style="padding: 0 15px; font-family: 'Dancing Script'; margin-bottom: 0;">No sera el mejor ramo pero hecho con mucho amor</h2>
+        <h2 style="padding: 0 15px; font-family: 'Dancing Script'; margin-bottom: 0;">Ahora digital, proximamente fisico</h2>
+        <h2 style="padding: 0 15px; font-family: 'Dancing Script'; margin-bottom: 0;">Un ramo para la mujer más hermosa</h2>
+        
+        
+        <div class="bouquet-container">
+            <svg viewBox="0 0 320 400" overflow="visible">
+                <defs>
+                    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#d4a373;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#e6bc98;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#d4a373;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="innerPaper" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#8d6e63;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#6d4c41;stop-opacity:1" />
+                    </linearGradient>
+                    <radialGradient id="roseRed" cx="30%" cy="30%" r="70%">
+                        <stop offset="0%" style="stop-color:#ff5c7c;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#d90429;stop-opacity:1" />
+                    </radialGradient>
+                    <radialGradient id="flowerPink" cx="30%" cy="30%" r="70%">
+                        <stop offset="0%" style="stop-color:#ffc2d1;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#fb6f92;stop-opacity:1" />
+                    </radialGradient>
+                    <radialGradient id="flowerYellow" cx="30%" cy="30%" r="70%">
+                        <stop offset="0%" style="stop-color:#fffec8;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#ffc300;stop-opacity:1" />
+                    </radialGradient>
+                </defs>
+
+                <path d="M 60 220 L 160 380 L 260 220 Z" fill="url(#innerPaper)" />
+
+                <g stroke="#2d6a4f" stroke-width="3" fill="none" stroke-linecap="round">
+                    <path d="M 160 350 Q 140 300 110 200" />
+                    <path d="M 160 350 Q 160 280 160 180" />
+                    <path d="M 160 350 Q 180 300 210 200" />
+                    <path d="M 160 350 Q 120 280 80 230" />
+                    <path d="M 160 350 Q 200 280 240 230" />
+                </g>
+                <path d="M 110 250 Q 90 230 100 210 Q 120 230 110 250" fill="#40916c" stroke="none"/>
+                <path d="M 210 250 Q 230 230 220 210 Q 200 230 210 250" fill="#40916c" stroke="none"/>
+
+                <g class="flower-item" style="animation-delay: 0.2s;">
+                    <circle cx="160" cy="180" r="35" fill="url(#roseRed)" />
+                    <path d="M 160 180 m -25,0 a 25,25 0 1,0 50,0 a 25,25 0 1,0 -50,0" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="2"/>
+                    <path d="M 160 180 m -15,5 a 15,15 0 1,0 30,0 a 15,15 0 1,0 -30,0" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                    <path d="M 160 180 m -5,-2 a 5,5 0 1,0 10,0 a 5,5 0 1,0 -10,0" fill="rgba(50,0,0,0.2)" />
+                </g>
+
+                <g class="flower-item" style="animation-delay: 0.5s;">
+                    <circle cx="110" cy="200" r="28" fill="url(#flowerPink)" />
+                    <circle cx="110" cy="200" r="8" fill="#ffe5ec" />
+                    <path d="M 110 172 L 115 185 L 120 175 Z" fill="#fb6f92" />
+                </g>
+
+                <g class="flower-item" style="animation-delay: 0.7s;">
+                    <circle cx="210" cy="200" r="28" fill="url(#flowerYellow)" />
+                    <circle cx="210" cy="200" r="10" fill="#6d4c41" />
+                    <circle cx="208" cy="198" r="2" fill="white" opacity="0.5"/>
+                </g>
+
+                <g class="flower-item" style="animation-delay: 1s;">
+                    <circle cx="80" cy="230" r="20" fill="#cdb4db" />
+                    <path d="M 70 220 Q 80 230 90 220" stroke="#fff" fill="none" stroke-width="2"/>
+                    <path d="M 70 240 Q 80 230 90 240" stroke="#fff" fill="none" stroke-width="2"/>
+                </g>
+
+                <g class="flower-item" style="animation-delay: 1.2s;">
+                    <circle cx="240" cy="230" r="20" fill="#a2d2ff" />
+                    <path d="M 230 220 L 250 240 M 250 220 L 230 240" stroke="#fff" stroke-width="2" opacity="0.6"/>
+                </g>
+
+                <path d="M 60 220 C 100 280, 220 280, 260 220 L 160 380 Z" fill="url(#paperGrad)" />
+                <path d="M 160 380 L 160 300" stroke="rgba(0,0,0,0.1)" stroke-width="2" />
+                
+                <path d="M 160 310 Q 130 290 120 310 Q 130 330 160 310 Z" fill="#d90429" />
+                <path d="M 160 310 Q 190 290 200 310 Q 190 330 160 310 Z" fill="#d90429" />
+                <circle cx="160" cy="310" r="5" fill="#a80018" />
+                <path d="M 160 315 L 140 340 L 150 345 L 160 320 Z" fill="#d90429" />
+                <path d="M 160 315 L 180 340 L 170 345 L 160 320 Z" fill="#d90429" />
+
+            </svg>
+        </div>
+
+        <button class="btn-action" style="margin-top: -20px;" onclick="changeScene('scene-flowers', 'scene-coloring')">Última Sorpresita 🎨</button>
+    </div>
+
+    <div id="scene-coloring" class="scene hidden">
+        <h2>Pinta al Peluche</h2>
+        <p style="font-size: 0.85rem;">Selecciona un color y toca el dibujo para pintar.</p>
+
+        <div class="palette">
+            <div class="color-swatch active" style="background: #ffadad;" onclick="setColor(this, '#ffadad')"></div> <div class="color-swatch" style="background: #ffd6a5;" onclick="setColor(this, '#ffd6a5')"></div> <div class="color-swatch" style="background: #fdffb6;" onclick="setColor(this, '#fdffb6')"></div> <div class="color-swatch" style="background: #caffbf;" onclick="setColor(this, '#caffbf')"></div> <div class="color-swatch" style="background: #9bf6ff;" onclick="setColor(this, '#9bf6ff')"></div> <div class="color-swatch" style="background: #a0c4ff;" onclick="setColor(this, '#a0c4ff')"></div> <div class="color-swatch" style="background: #bdb2ff;" onclick="setColor(this, '#bdb2ff')"></div> <div class="color-swatch" style="background: #ffc6ff;" onclick="setColor(this, '#ffc6ff')"></div> <div class="color-swatch" style="background: #d4a373;" onclick="setColor(this, '#d4a373')"></div> </div>
+
+        <div class="drawing-area">
+            <svg viewBox="0 0 200 240">
+                <circle cx="50" cy="50" r="25" fill="#fff" onclick="paint(this)" />
+                <circle cx="150" cy="50" r="25" fill="#fff" onclick="paint(this)" />
+                <ellipse cx="40" cy="140" rx="25" ry="40" transform="rotate(20 40 140)" fill="#fff" onclick="paint(this)" />
+                <ellipse cx="160" cy="140" rx="25" ry="40" transform="rotate(-20 160 140)" fill="#fff" onclick="paint(this)" />
+                <ellipse cx="70" cy="210" rx="25" ry="30" fill="#fff" onclick="paint(this)" />
+                <ellipse cx="130" cy="210" rx="25" ry="30" fill="#fff" onclick="paint(this)" />
+                <ellipse cx="100" cy="150" rx="60" ry="70" fill="#fff" onclick="paint(this)" />
+                <circle cx="100" cy="80" r="55" fill="#fff" onclick="paint(this)" />
+                <path d="M100 130 C 70 110, 50 140, 100 180 C 150 140, 130 110, 100 130" fill="#fff" onclick="paint(this)" stroke-width="1.5" />
+                <circle cx="85" cy="70" r="5" fill="#333" style="pointer-events: none;" />
+                <circle cx="115" cy="70" r="5" fill="#333" style="pointer-events: none;" />
+                <ellipse cx="100" cy="90" rx="15" ry="10" fill="#eee" style="pointer-events: none;" />
+                <circle cx="100" cy="87" r="4" fill="#333" style="pointer-events: none;" />
+                <path d="M 95 95 Q 100 100 105 95" fill="transparent" stroke="#333" style="pointer-events: none;" />
+            </svg>
+        </div>
+
+        <button class="btn-action" onclick="finishSurprise()">Terminar Sorpresa ✨</button>
+    </div>
+
+    <div id="final-message-container">
+        <div class="final-card">
+            <h2 style="font-size: 1.5rem; margin-bottom: 15px;">¡Listo mi amor!</h2>
+            <p style="font-size: 1.1rem; line-height: 1.6;">
+                Has terminado con esta sorpresa, ahora ve a Whats y pide la parte final de la sorpresa ❤️
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // --- NAVEGACIÓN ENTRE ESCENAS ---
+        function changeScene(fromId, toId) {
+            const fromEl = document.getElementById(fromId);
+            const toEl = document.getElementById(toId);
+            
+            fromEl.style.opacity = 0;
+            setTimeout(() => {
+                fromEl.classList.add('hidden');
+                toEl.classList.remove('hidden');
+                // Inicializar juego si vamos a esa escena
+                if(toId === 'scene-game') initWordSearch();
+                // Scroll top
+                window.scrollTo(0,0);
+            }, 500);
+        }
+
+        // --- SOBRE ---
+        function openLetter() {
+            const env = document.getElementById('envelope');
+            if (!env.classList.contains('open')) {
+                env.classList.add('open');
+                setTimeout(() => {
+                    env.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const btn = document.getElementById('btn-to-game');
+                    btn.classList.remove('hidden');
+                    btn.style.display = 'inline-block';
+                }, 600);
+            }
+        }
+
+        // --- SOPA DE LETRAS (MEJORADA 12x12 y Lógica) ---
+        const words = ["PELUCHE", "AMOR", "SONRISITAS", "TEAMO", "ENCANTADO", "ENAMORADO"];
+        const gridSize = 12; // Aumentado para evitar cruces feos
+        let gridState = [];
+        let wordCoordinates = {};
+        let foundWords = 0;
+
+        function initWordSearch() {
+            gridState = Array(gridSize).fill(null).map(() => Array(gridSize).fill(''));
+            // Intentar colocar palabras varias veces hasta que quede bien
+            let success = false;
+            while(!success) {
+                // Reset
+                gridState = Array(gridSize).fill(null).map(() => Array(gridSize).fill(''));
+                wordCoordinates = {};
+                let allPlaced = true;
+                
+                // Sort words by length desc (hardest first)
+                words.sort((a,b) => b.length - a.length);
+
+                for(let w of words) {
+                    if(!placeWordInGrid(w)) {
+                        allPlaced = false;
+                        break;
+                    }
+                }
+                if(allPlaced) success = true;
+            }
+            
+            // Rellenar vacíos
+            const filler = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+            for(let r=0; r<gridSize; r++){
+                for(let c=0; c<gridSize; c++){
+                    if(gridState[r][c] === '') {
+                        gridState[r][c] = filler.charAt(Math.floor(Math.random() * filler.length));
+                    }
+                }
+            }
+            renderInterface();
+        }
+
+        function placeWordInGrid(word) {
+            let placed = false;
+            let attempts = 0;
+            while(!placed && attempts < 100) {
+                const dir = Math.random() > 0.5 ? 'H' : 'V';
+                const row = Math.floor(Math.random() * gridSize);
+                const col = Math.floor(Math.random() * gridSize);
+
+                if(canPlace(word, row, col, dir)) {
+                    wordCoordinates[word] = [];
+                    for(let i=0; i<word.length; i++) {
+                        let r = dir === 'V' ? row + i : row;
+                        let c = dir === 'H' ? col + i : col;
+                        gridState[r][c] = word[i];
+                        wordCoordinates[word].push(`${r}-${c}`);
+                    }
+                    placed = true;
+                }
+                attempts++;
+            }
+            return placed;
+        }
+
+        function canPlace(word, row, col, dir) {
+            if(dir === 'H' && col + word.length > gridSize) return false;
+            if(dir === 'V' && row + word.length > gridSize) return false;
+            for(let i=0; i<word.length; i++) {
+                let r = dir === 'V' ? row + i : row;
+                let c = dir === 'H' ? col + i : col;
+                // Si la celda no está vacía Y la letra no coincide, falla
+                if(gridState[r][c] !== '' && gridState[r][c] !== word[i]) return false;
+            }
+            return true;
+        }
+
+        function renderInterface() {
+            const listDiv = document.getElementById('word-list');
+            listDiv.innerHTML = ''; // Limpiar previo
+            words.forEach(w => {
+                let tag = document.createElement('span');
+                tag.className = 'word-tag';
+                tag.id = 'tag-' + w;
+                tag.innerText = w;
+                listDiv.appendChild(tag);
+            });
+
+            const gridDiv = document.getElementById('grid');
+            gridDiv.innerHTML = '';
+            for(let r=0; r<gridSize; r++){
+                for(let c=0; c<gridSize; c++){
+                    let cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.innerText = gridState[r][c];
+                    cell.dataset.coord = `${r}-${c}`;
+                    cell.onclick = () => handleCellClick(cell);
+                    gridDiv.appendChild(cell);
+                }
+            }
+        }
+
+        let selectedCoords = new Set();
+        function handleCellClick(cell) {
+            if(cell.classList.contains('solved')) return;
+            const coord = cell.dataset.coord;
+            
+            if(selectedCoords.has(coord)) {
+                selectedCoords.delete(coord);
+                cell.classList.remove('selected');
+            } else {
+                selectedCoords.add(coord);
+                cell.classList.add('selected');
+            }
+            checkWordsStatus();
+        }
+
+        function checkWordsStatus() {
+            words.forEach(word => {
+                const requiredCoords = wordCoordinates[word];
+                if(!requiredCoords) return;
+                
+                const isFound = requiredCoords.every(c => selectedCoords.has(c));
+                const tag = document.getElementById('tag-' + word);
+                
+                if(isFound && !tag.classList.contains('done')) {
+                    tag.classList.add('done');
+                    foundWords++;
+                    requiredCoords.forEach(c => {
+                        const cell = document.querySelector(`.cell[data-coord="${c}"]`);
+                        if(cell) {
+                            cell.classList.remove('selected');
+                            cell.classList.add('solved');
+                            selectedCoords.delete(c);
+                        }
+                    });
+                    if(foundWords === words.length) {
+                        document.getElementById('game-success').classList.remove('hidden');
+                        document.getElementById('game-success').scrollIntoView({behavior: 'smooth'});
+                    }
+                }
+            });
+        }
+
+        // --- LÓGICA DE COLOREAR ---
+        let currentColor = '#ffadad';
+
+        function setColor(el, color) {
+            currentColor = color;
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function paint(el) {
+            el.style.fill = currentColor;
+        }
+
+        function finishSurprise() {
+            document.getElementById('final-message-container').style.display = 'flex';
+        }
+
+        // --- FONDO ANIMADO ---
+        function createHearts() {
+            const container = document.getElementById('bg-layer');
+            const symbols = ['❤️', '💖', '✨', '🌸'];
+            for(let i=0; i<20; i++){
+                let el = document.createElement('div');
+                el.className = 'heart-bg';
+                el.innerHTML = symbols[Math.floor(Math.random()*symbols.length)];
+                el.style.left = Math.random()*100 + '%';
+                el.style.fontSize = (Math.random()*20 + 20) + 'px';
+                el.style.animationDuration = (Math.random()*10 + 10) + 's';
+                el.style.animationDelay = (Math.random()*5) + 's';
+                container.appendChild(el);
+            }
+        }
+        createHearts();
+
+    </script>
+</body>
+</html>

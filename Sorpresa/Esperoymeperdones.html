@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti, Mi Amor ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDFBF7',
+                        blush: '#FBE8E7',
+                        rose: '#E8A0BF',
+                        deepRose: '#C05C7E',
+                        vintageRed: '#8B263E',
+                        gold: '#D4AF37'
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        script: ['Dancing Script', 'cursive'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados y animaciones del sobre */
+        body {
+            background: radial-gradient(circle at center, #FFFDF9 0%, #F8ECEE 100%);
+            overflow-x: hidden;
+        }
+
+        /* Canvas de corazones en fondo */
+        #hearts-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Sobre 3D */
+        .envelope-wrapper {
+            perspective: 1000px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            background-color: #f3d5db;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            box-shadow: 0 15px 35px rgba(139, 38, 62, 0.15);
+            cursor: pointer;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        @media (min-width: 640px) {
+            .envelope {
+                width: 420px;
+                height: 280px;
+            }
+        }
+
+        .envelope:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(139, 38, 62, 0.25);
+        }
+
+        /* Solapa superior */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 130px solid #eab7c4;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s, z-index 0.2s 0.4s;
+            z-index: 4;
+        }
+
+        @media (min-width: 640px) {
+            .flap {
+                border-left-width: 210px;
+                border-right-width: 210px;
+                border-top-width: 160px;
+            }
+        }
+
+        /* Bolsillos laterales e inferior */
+        .pocket-left {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-top: 110px solid transparent;
+            border-bottom: 110px solid transparent;
+            border-left: 160px solid #f7e1e6;
+            z-index: 3;
+            border-bottom-left-radius: 8px;
+        }
+
+        .pocket-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-top: 110px solid transparent;
+            border-bottom: 110px solid transparent;
+            border-right: 160px solid #f7e1e6;
+            z-index: 3;
+            border-bottom-right-radius: 8px;
+        }
+
+        .pocket-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-bottom: 120px solid #f0cad3;
+            z-index: 3;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        @media (min-width: 640px) {
+            .pocket-left {
+                border-top-width: 140px;
+                border-bottom-width: 140px;
+                border-left-width: 210px;
+            }
+            .pocket-right {
+                border-top-width: 140px;
+                border-bottom-width: 140px;
+                border-right-width: 210px;
+            }
+            .pocket-bottom {
+                border-left-width: 210px;
+                border-right-width: 210px;
+                border-bottom-width: 155px;
+            }
+        }
+
+        /* Carta vista previa dentro del sobre */
+        .letter-preview {
+            position: absolute;
+            bottom: 10px;
+            left: 5%;
+            width: 90%;
+            height: 80%;
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 2;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.5s;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Sello de cera */
+        .wax-seal {
+            position: absolute;
+            top: 110px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 54px;
+            height: 54px;
+            background: radial-gradient(circle, #a82e4b 0%, #701c31 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f7d58b;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3), inset 0 2px 3px rgba(255,255,255,0.3);
+            z-index: 5;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        @media (min-width: 640px) {
+            .wax-seal {
+                top: 135px;
+                width: 64px;
+                height: 64px;
+            }
+        }
+
+        /* Estado abierto */
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s 0.3s;
+        }
+
+        .envelope.open .wax-seal {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+        }
+
+        .envelope.open .letter-preview {
+            transform: translateY(-120px) scale(0.95);
+        }
+
+        /* Efecto de marco polaroid */
+        .polaroid {
+            background: white;
+            padding: 12px 12px 24px 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .polaroid:hover {
+            transform: scale(1.04) rotate(0deg) !important;
+            box-shadow: 0 15px 30px rgba(192, 92, 126, 0.2);
+            z-index: 10;
+        }
+
+        /* Estilo Editable */
+        [contenteditable="true"] {
+            outline: 2px dashed #E8A0BF;
+            outline-offset: 4px;
+            border-radius: 4px;
+            background-color: rgba(251, 232, 231, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col justify-between text-gray-800 font-sans relative selection:bg-rose selection:text-white">
+
+    <!-- Canvas de corazones de fondo -->
+    <canvas id="hearts-canvas"></canvas>
+
+    <!-- Barra Superior de Control -->
+    <header class="relative z-30 w-full px-6 py-4 flex justify-between items-center max-w-5xl mx-auto">
+        <div class="flex items-center gap-2">
+            <span class="text-xl text-vintageRed font-script font-bold tracking-wide">Para Mi Amor</span>
+            <i class="fa-solid font-xs fa-heart text-deepRose animate-pulse"></i>
+        </div>
+        <div class="flex items-center gap-3">
+            <!-- Botón de Sonido -->
+            <button id="music-btn" class="bg-white/80 backdrop-blur border border-rose/30 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-vintageRed hover:bg-rose/20 transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-music text-deepRose" id="music-icon"></i>
+                <span id="music-text">Música: Off</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="relative z-10 flex-grow flex items-center justify-center p-4 sm:p-6 my-4">
+        
+        <!-- SECÓN 1: EL SOBRE (Vista Inicial) -->
+        <section id="envelope-section" class="flex flex-col items-center justify-center transition-all duration-700">
+            <div class="text-center mb-8 animate-bounce">
+                <p class="font-script text-2xl sm:text-3xl text-vintageRed">Tienes un mensaje especial</p>
+                <p class="text-xs sm:text-sm text-gray-500 font-light mt-1">Haz clic en el sobre para abrirlo</p>
+            </div>
+
+            <!-- Estructura del Sobre -->
+            <div class="envelope-wrapper">
+                <div id="envelope" class="envelope">
+                    <div class="flap"></div>
+                    <div class="pocket-left"></div>
+                    <div class="pocket-right"></div>
+                    <div class="pocket-bottom"></div>
+                    
+                    <!-- Previsualización de la Carta adentro -->
+                    <div class="letter-preview">
+                        <div class="w-12 h-0.5 bg-rose/40 mb-2"></div>
+                        <div class="w-20 h-0.5 bg-rose/30 mb-2"></div>
+                        <div class="w-16 h-0.5 bg-rose/30"></div>
+                        <i class="fa-solid fa-heart text-rose/50 mt-3 text-lg"></i>
+                    </div>
+
+                    <!-- Sello de Cera -->
+                    <div class="wax-seal">
+                        <i class="fa-solid fa-heart text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: LA CARTA EXTENDIDA (Oculta al inicio, se muestra al hacer clic) -->
+        <section id="letter-section" class="hidden opacity-0 w-full max-w-3xl transition-all duration-1000 transform translate-y-8">
+            
+            <!-- Contenedor Carta Estilo Papel Elegante -->
+            <article class="bg-white rounded-2xl shadow-2xl p-6 sm:p-12 border border-rose/20 relative overflow-hidden my-6">
+                
+                <!-- Detalles decorativos de esquina -->
+                <div class="absolute top-0 left-0 w-24 h-24 bg-gradient-to-br from-blush/60 to-transparent rounded-br-full pointer-events-none"></div>
+                <div class="absolute bottom-0 right-0 w-24 h-24 bg-gradient-to-tl from-blush/60 to-transparent rounded-tl-full pointer-events-none"></div>
+                
+                <!-- Botón Volver a Cerrar -->
+                <div class="flex justify-end mb-4">
+                    <button id="close-btn" class="text-xs text-gray-400 hover:text-deepRose transition flex items-center gap-1">
+                        <i class="fa-solid fa-envelope-open-text"></i> Guardar en el sobre
+                    </button>
+                </div>
+
+                <!-- Encabezado de la carta -->
+                <header class="text-center mb-8 border-b border-blush pb-6">
+                    <span id="letter-date" class="editable-field block text-xs sm:text-sm font-sans tracking-widest text-deepRose uppercase font-semibold mb-2">
+                        Octubre • 2026
+                    </span>
+                    <h1 id="letter-title" class="editable-field font-serif text-3xl sm:text-5xl text-vintageRed font-semibold tracking-tight">
+                        Para el amor de mi vida, mi ojitos preciosos❤️
+                    </h1>
+                    <div class="flex justify-center items-center gap-2 mt-3">
+                        <span class="h-px w-12 bg-rose/40"></span>
+                        <i class="fa-solid fa-heart text-rose text-sm"></i>
+                        <span class="h-px w-12 bg-rose/40"></span>
+                    </div>
+                </header>
+
+                <!-- Cuerpo del Texto de la Carta -->
+                <div id="letter-body" class="space-y-6 text-gray-700 leading-relaxed font-serif text-base sm:text-lg text-justify sm:text-left">
+                    
+                    <p id="p1" class="editable-field">
+                        Hola amor mio escribo esta cartita porque se que aveces no soy el novio 
+                        perfecto se que tengos muchos defectos, porque aveces no demuestro o 
+                        no te doy la atencion necesaria, pero creeme que en verdad trato de dar
+                        lo mejor de mi para dar y hacerte sentir la mujer que eres.
+                    </p>
+
+                    <p id="p2" class="editable-field">
+                        Desde que te conoci y comenzamos con nuestra relacion y se que he cometido errores, 
+                        pero siempre he querido hacer las cosas bien y hacerte feliz, porque creeme que el
+                        verte serie y que no escucho tu risa mi mente empieza a pensar en todas las cosas que
+                        he hecho mal y tienes toda la razon en ponerte triste porque aveces no soy el hombre
+                        que quieres.
+                    </p>
+
+                    <p id="p3" class="editable-field">
+                        Puede que estas simples palabras no puedan expresar todo lo que siento, ni 
+                        el tampoco que te pueda hacer sentir mejorporue se que ciertas acciones que he hecho
+                        no son dacilles de perdonar pero espero que puedas sentir el amor y la sinceridad que llevo en mi corazón.
+                    </p>
+
+                    <p id="p4" class="editable-field">
+                        Prometo seguir cuidándote, escuchándote y amándote con e l mismo cariño del primer 
+                        día. Gracias por ser exactamente como eres: única, maravillosa e inolvidable. Puede 
+                        que no sea facil nuestra relacion porque tengo cosas que mejorar. Se que
+                        no es facil el estar conmigo pero espero que puedas perdonarme y que podamos seguir adelante 
+                        juntos. POrque yo quiero compartir mi vida contigo y quiero que sepas que eres la mujer de mi vida 
+                        y que te amo con todo mi corazón. Y quiero que nuestra relacion sea para siempre y que podamos seguir
+                        creciendo juntos y que podamos cumplir todos nuestros sueños juntos hasta que seamos viejitos.
+                    </p>
+
+                </div>
+
+                <!-- Despedida / Firma -->
+                <footer class="mt-10 pt-6 border-t border-blush flex flex-col items-end">
+                    <p id="letter-closing" class="editable-field font-script text-2xl sm:text-3xl text-vintageRed mb-1">
+                        Con todo mi amor por siempre y para siempre,
+                    </p>
+                    <p id="letter-signature" class="editable-field font-serif font-bold text-gray-800 tracking-wide text-lg">
+                        Agustinito❤️
+                    </p>
+                </footer>
+
+                <!-- GALERÍA DE FOTOS (Polaroids) -->
+                <section class="mt-12 pt-8 border-t border-dashed border-rose/30">
+                    <h3 id="gallery-title" class="editable-field text-center font-serif text-xl text-vintageRed mb-6 font-medium">
+                        Nuestros Momentos Favoritos
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2">
+                        <!-- Foto 1 -->
+                        <div class="polaroid transform -rotate-2">
+                            <div class="aspect-square bg-gray-100 overflow-hidden rounded mb-3">
+                                <img src="https://lh3.googleusercontent.com/d/1PNHoILvw4hKYUEoDMCr_5la9P1ZW_PcT" alt="Momento juntos" class="w-full h-full object-cover">
+                            </div>
+                            <p id="caption1" class="editable-field text-center font-script text-lg text-gray-600">Nuestra primera cita</p>
+                        </div>
+
+                        <!-- Foto 2 -->
+                        <div class="polaroid transform rotate-2 sm:translate-y-2">
+                            <div class="aspect-square bg-gray-100 overflow-hidden rounded mb-3">
+                                <img src="https://lh3.googleusercontent.com/d/1E91OihJhDEoHwGDa2AGu5UOu7aADcyO3" alt="Risas" class="w-full h-full object-cover">
+                            </div>
+                            <p id="caption2" class="editable-field text-center font-script text-lg text-gray-600">Risas inolvidables</p>
+                        </div>
+
+                        <!-- Foto 3 -->
+                        <div class="polaroid transform -rotate-1">
+                            <div class="aspect-square bg-gray-100 overflow-hidden rounded mb-3">
+                                <img src="https://lh3.googleusercontent.com/d/1nzTwiQMmJAWAY5u289TvWl31HL5_yDQq" alt="Viajes" class="w-full h-full object-cover">
+                            </div>
+                            <p id="caption3" class="editable-field text-center font-script text-lg text-gray-600">Por más aventuras juntos</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pequeño detalle final -->
+                <div class="mt-10 text-center">
+                    <span class="inline-block bg-blush/60 text-vintageRed text-xs px-4 py-1.5 rounded-full font-medium">
+                        Hecho con todo el corazón 
+                    </span>
+                </div>
+
+            </article>
+        </section>
+
+    </main>
+
+    <!-- Pie de página suave -->
+    <footer class="relative z-20 text-center py-4 text-xs text-gray-400">
+        <p>Una dedicatoria especial de amor</p>
+    </footer>
+
+    <!-- LÓGICA EN JAVASCRIPT -->
+    <script>
+        // --- 1. PARTICULAS DE CORAZONES FLOTANTES EN CANVAS ---
+        const canvas = document.getElementById('hearts-canvas');
+        const ctx = canvas.getContext('2d');
+        let hearts = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Heart {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 20;
+                this.size = Math.random() * 12 + 8;
+                this.speedY = Math.random() * 1.2 + 0.5;
+                this.speedX = Math.sin(Math.random() * Math.PI) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.color = ['#E8A0BF', '#C05C7E', '#FBE8E7', '#D4AF37'][Math.floor(Math.random() * 4)];
+                this.angle = Math.random() * 360;
+                this.spin = (Math.random() - 0.5) * 0.02;
+            }
+
+            update() {
+                this.y -= this.speedY;
+                this.x += Math.sin(this.y * 0.01) * 0.5;
+                this.angle += this.spin;
+
+                if (this.y < -20) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                
+                // Dibujar forma de corazón en canvas
+                ctx.beginPath();
+                const topCurveHeight = this.size * 0.3;
+                ctx.moveTo(0, topCurveHeight);
+                ctx.bezierCurveTo(0, 0, -this.size / 2, 0, -this.size / 2, topCurveHeight);
+                ctx.bezierCurveTo(-this.size / 2, (this.size + topCurveHeight) / 2, 0, this.size, 0, this.size);
+                ctx.bezierCurveTo(0, this.size, this.size / 2, (this.size + topCurveHeight) / 2, this.size / 2, topCurveHeight);
+                ctx.bezierCurveTo(this.size / 2, 0, 0, 0, 0, topCurveHeight);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initHearts() {
+            hearts = [];
+            const count = Math.min(Math.floor(window.innerWidth / 25), 35);
+            for (let i = 0; i < count; i++) {
+                const heart = new Heart();
+                heart.y = Math.random() * canvas.height; // Distribuir al inicio
+                hearts.push(heart);
+            }
+        }
+
+        function animateHearts() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach(heart => {
+                heart.update();
+                heart.draw();
+            });
+            requestAnimationFrame(animateHearts);
+        }
+
+        initHearts();
+        animateHearts();
+
+
+        // --- 2. INTERACCIÓN APERTURA SOBRE Y MOSTRAR CARTA ---
+        const envelope = document.getElementById('envelope');
+        const envelopeSection = document.getElementById('envelope-section');
+        const letterSection = document.getElementById('letter-section');
+        const closeBtn = document.getElementById('close-btn');
+
+        envelope.addEventListener('click', () => {
+            // Animación del sobre
+            envelope.classList.add('open');
+            playChimeSound();
+
+            // Esperar animación y mostrar carta
+            setTimeout(() => {
+                envelopeSection.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    envelopeSection.classList.add('hidden');
+                    letterSection.classList.remove('hidden');
+                    
+                    // Transición suave de entrada para la carta
+                    setTimeout(() => {
+                        letterSection.classList.remove('opacity-0', 'translate-y-8');
+                        letterSection.classList.add('opacity-100', 'translate-y-0');
+                    }, 50);
+                }, 500);
+            }, 1000);
+        });
+
+        // Botón para volver a cerrar la carta en el sobre
+        closeBtn.addEventListener('click', () => {
+            letterSection.classList.remove('opacity-100', 'translate-y-0');
+            letterSection.classList.add('opacity-0', 'translate-y-8');
+            
+            setTimeout(() => {
+                letterSection.classList.add('hidden');
+                envelopeSection.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    envelopeSection.classList.remove('opacity-0', 'scale-95');
+                    envelope.classList.remove('open');
+                }, 50);
+            }, 500);
+        });
+
+
+        // --- MÚSICA ROMÁNTICA AMBIENTAL (Web Audio API) ---
+        // Generador de piano suave para que no dependa de archivos externos
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicInterval = null;
+
+        const musicBtn = document.getElementById('music-btn');
+        const musicText = document.getElementById('music-text');
+        const musicIcon = document.getElementById('music-icon');
+
+        const notes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25]; // Escala de Do Mayor
+        const melody = [
+            { note: 329.63, duration: 1.5 }, // E4
+            { note: 392.00, duration: 1.5 }, // G4
+            { note: 440.00, duration: 2.0 }, // A4
+            { note: 392.00, duration: 1.5 }, // G4
+            { note: 329.63, duration: 1.5 }, // E4
+            { note: 293.66, duration: 2.0 }, // D4
+            { note: 261.63, duration: 2.5 }, // C4
+            { note: 329.63, duration: 2.0 }  // E4
+        ];
+
+        function playNote(freq, duration) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                // Envolvente suave estilo piano/cajita de música
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e){}
+        }
+
+        function playChimeSound() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            // Pequeño arpegio dulce al abrir el sobre
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                setTimeout(() => playNote(freq, 1.2), i * 120);
+            });
+        }
+
+        let melodyIndex = 0;
+        function toggleMusic() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            isMusicPlaying = !isMusicPlaying;
+
+            if (isMusicPlaying) {
+                musicText.textContent = "Música: On";
+                musicIcon.classList.add('animate-spin');
+                
+                // Reproducir secuencia suave de melodía ambiental
+                musicInterval = setInterval(() => {
+                    const current = melody[melodyIndex];
+                    playNote(current.note, current.duration);
+                    melodyIndex = (melodyIndex + 1) % melody.length;
+                }, 1600);
+            } else {
+                musicText.textContent = "Música: Off";
+                musicIcon.classList.remove('animate-spin');
+                clearInterval(musicInterval);
+            }
+        }
+
+        musicBtn.addEventListener('click', toggleMusic);
+
+    </script>
+</body>
+</html>

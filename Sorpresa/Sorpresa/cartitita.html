@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para el amor de mi vida</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variable para escalar el sobre en pantallas súper pequeñas */
+        :root {
+            --scale-factor: 1;
+        }
+
+        @media (max-width: 350px) {
+            :root {
+                --scale-factor: 0.85; /* Escala un 15% más pequeño si el celular es muy angosto */
+            }
+        }
+
+        body {
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            touch-action: manipulation; /* Mejora la respuesta táctil */
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            /* Tamaño base adaptado a móviles estándar */
+            width: 320px;
+            height: 220px;
+            cursor: pointer;
+            perspective: 1000px;
+            transform: scale(var(--scale-factor));
+            animation: flotar 3s ease-in-out infinite;
+            /* Evita que se seleccione el sobre como imagen al tocar */
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        @keyframes flotar {
+            0% { transform: scale(var(--scale-factor)) translateY(0px); }
+            50% { transform: scale(var(--scale-factor)) translateY(-10px); }
+            100% { transform: scale(var(--scale-factor)) translateY(0px); }
+        }
+
+        .open.envelope-wrapper {
+            animation: none;
+            transform: scale(var(--scale-factor));
+        }
+
+        /* Parte trasera */
+        .envelope-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #c0392b;
+            border-radius: 12px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            z-index: 1;
+        }
+
+        /* La carta blanca */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 5%;
+            width: 90%;
+            height: 200px;
+            background: #fffaf0;
+            border-radius: 8px;
+            padding: 25px 20px 35px 20px; /* Un poco más de espacio al fondo */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            z-index: 2; 
+            transition: transform 1.5s ease 0.6s, height 1.5s ease 0.6s, z-index 0s ease 0.6s;
+            overflow-y: hidden;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar suave para móviles */
+        .letter::-webkit-scrollbar {
+            width: 5px;
+        }
+        .letter::-webkit-scrollbar-thumb {
+            background-color: #ff9a9e;
+            border-radius: 10px;
+        }
+
+        .letter h3 {
+            color: #d63031;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 1s ease 1.5s;
+        }
+
+        .letter p {
+            color: #4a4a4a;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            opacity: 0;
+            transition: opacity 1s ease 1.8s;
+            margin-bottom: 0;
+            text-align: justify;
+        }
+
+        .letter strong {
+            color: #d63031;
+            font-weight: 600;
+        }
+
+        /* Solapa superior */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 135px solid #ff7675;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 4;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.15));
+        }
+
+        /* Frente del sobre */
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid #e74c3c;
+            border-right: 160px solid #e74c3c;
+            border-bottom: 125px solid #d63031;
+            border-radius: 0 0 12px 12px;
+            z-index: 3;
+        }
+
+        /* Sello de corazón */
+        .heart-seal {
+            position: absolute;
+            top: 115px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 5;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Textos exteriores */
+        .envelope-text {
+            position: absolute;
+            bottom: 45px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            z-index: 6;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            text-align: center;
+            color: #ffeaa7;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            z-index: 6;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        /* ANIMACIONES AL HACER CLIC (.open) */
+        .open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        /* Responsive para la carta abierta dependiendo de la altura de la pantalla */
+        .open .letter {
+            transform: translateY(-130px); /* Sale un poco del sobre */
+            height: 65vh; /* Ocupa el 65% de la altura de la pantalla del celular */
+            min-height: 400px;
+            max-height: 550px;
+            z-index: 5; 
+            overflow-y: auto; /* Permite deslizar el dedo si el texto es largo */
+        }
+
+        /* Si el celular es muy chaparrito (pantalla pequeña en alto) */
+        @media (max-height: 650px) {
+            .open .letter {
+                transform: translateY(-90px);
+                height: 75vh;
+            }
+        }
+
+        .open .letter h3,
+        .open .letter p {
+            opacity: 1;
+        }
+
+        .open .envelope-text,
+        .open .instruction,
+        .open .heart-seal {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="envelope" onclick="abrirCarta()">
+        <div class="envelope-back"></div>
+        
+        <div class="letter">
+            <h3>Hola amorcitooo ❤️</h3>
+            <p>
+                Sé que hoy es un día cualquiera, pero no quería dejar pasar la oportunidad 
+                de recordarte que <strong>siempre serás lo mejor de mi vida</strong>.
+                <br><br>
+                Me siento súper orgulloso de ti. Eres una mujer fantástica, increíble 
+                y con unos ojitos y una sonrisa preciosa. Gracias por dejarme compartir mis 
+                días contigo.
+                <br><br>
+                Gracias por aceptarme como soooy, con mis defectos y todo, pero creeme 
+                que siento hago el mayor esfuerzo para que siempre te sientas la 
+                mujer mas feliz de este mundo.
+                <br><br>
+                Siempre te dare tu lugar como mi noviecita por lo cual jamas te tendras que 
+                preocupar por sentirte menos en mi vida porque ya lo sabes, pero tu eres 
+                mi todo, lo cual siempre te respetare, defendere, amare, protegere el resto 
+                de mi vida.
+                <br><br>
+                Puede que sea una cartita chiquitita pero fue escrita con todo mi corazón,
+                porque hacerte sentir especial, que te sientas segura, que nunca
+                tengas duditas, es la meta de todos mis dias, y si tienes ganitas de contarme
+                cualquier cosita recuerda que siempre estare para ti y escucharte en todo momento.
+                <br><br>
+                Porque el saber y se refleje en tus mensajitos con palabras como amor, bebecito, 
+                mi niño, hace sentirme muy especial, porque se que me estoy comportando de tal manera 
+                que estes muy feliz y pueda ver esos ojos brillar y esa sonrisita que siempre me 
+                tendra obsesionado. 
+                <br><br>
+                <strong style="display:block; text-align:center;">Por siempre y para siempre, siempre juntitossss.❤️</strong>
+                <br>
+                <strong style="display:block; text-align:center;">Te amaree por siempre con toda mi alma.❤️</strong>
+            </p>
+        </div>
+
+        <div class="envelope-flap"></div>
+        <div class="envelope-front"></div>
+        
+        <div class="heart-seal">❤️</div>
+        
+        <div class="envelope-text">Para el amor de mi vida</div>
+        <div class="instruction">(Tocame para leer bebecitaa)</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function abrirCarta() {
+            const sobre = document.getElementById('envelope');
+            // Al hacer clic, añadimos o quitamos la clase 'open' para abrir la carta.
+            sobre.classList.add('open');
+            
+            // Opcional: si quieres que el sobre ya no se cierre al hacer clic de nuevo en la carta mientras lee,
+            // cambié 'toggle' por 'add'. Así se abre y se queda abierta.
+        }
+    </script>
+</body>
+</html>

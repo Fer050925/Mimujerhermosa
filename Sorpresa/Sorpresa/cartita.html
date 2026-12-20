@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de esta semana ❤️</title>
+    <style>
+        /* Fuentes */
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+            position: relative;
+        }
+
+        /* --- FONDO ANIMADO --- */
+        .background-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(45deg, #1a0b2e, #2b0a0a, #001f3f, #0f0c29);
+            background-size: 300% 300%;
+            animation: gradientMove 15s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- CORAZONES FLOTANTES DE FONDO --- */
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            animation: floatUp linear infinite;
+            opacity: 0.6;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 550px;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* --- ESTILO TIPO CRISTAL (MEJORADO) --- */
+        .screen {
+            display: none;
+            animation: fadeIn 1.5s ease forwards;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        .active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- TEXTOS --- */
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+            text-shadow: 0 0 15px rgba(255, 107, 107, 0.6);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* --- INPUTS Y BOTONES --- */
+        input[type="text"] {
+            width: 80%;
+            padding: 15px;
+            border-radius: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            outline: none;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #ff6b6b;
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.3);
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #ff6b6b, #c70039);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(199, 0, 57, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            box-shadow: 0 0 25px rgba(255, 107, 107, 0.6);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* --- ANIMACIÓN DE ERROR (VIBRAR) --- */
+        .shake {
+            animation: shake 0.5s;
+            border-color: red !important;
+            box-shadow: 0 0 15px red;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* --- CARTA FINAL --- */
+        .letter-card {
+            /* Estilo específico para la carta para que se lea bien */
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 30px; 
+            border-radius: 20px;
+            text-align: left;
+            max-height: 70vh;
+            overflow-y: auto;
+            border: none;
+        }
+
+        .highlight {
+            color: #c70039;
+            font-weight: bold;
+            background-color: rgba(255, 182, 193, 0.2);
+            padding: 0 5px;
+            border-radius: 3px;
+        }
+
+        /* --- TRANSICIÓN FINAL --- */
+        #transition-screen h2 {
+            font-size: 2.5rem;
+            animation: pulseText 2s infinite;
+        }
+
+        @keyframes pulseText {
+            0% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); text-shadow: 0 0 20px white; }
+            100% { opacity: 0.8; transform: scale(1); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-wedding-piano-romantic-and-sentimental-678.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="background-gradient"></div>
+    <div class="hearts-bg" id="hearts-bg"></div>
+
+    <div class="container">
+        
+        <div id="welcome-screen" class="screen active">
+            <h1>Hola amor de mi vida</h1>
+            <h2>¿Estás lista para comenzar?</h2>
+            <button onclick="startGame()">Sípi, quiero empezar ❤️</button>
+            <p style="font-size: 0.8rem; margin-top: 15px; opacity: 0.7;">(Cualquier cosa me encantaaaaas, digo me mandas mensaje)</p>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <h2 id="day-title">Día 1: Lunes</h2>
+            <p>Ingresa la clave secreta de este día:</p>
+            <input type="text" id="password-input" placeholder="Escribe aquí..." autocomplete="off">
+            <br>
+            <button onclick="checkPassword()">Compruebalo amor</button>
+            <p id="error-msg" style="color: #ff6b6b; margin-top: 10px; min-height: 20px; font-size: 0.9rem; font-weight: bold;"></p>
+        </div>
+
+        <div id="transition-screen" class="screen">
+            <h2 style="font-family: 'Great Vibes'; color: #ff9a9e;">Lo lograstee ojitosssss</h2>
+            <p style="font-size: 1.5rem; margin-top: 20px;">
+                Esta es una cartita solo por existir, por ser tan linda y porque me encanta lo feliz que eres conmigooo...
+            </p>
+        </div>
+
+        <div id="final-letter-screen" class="screen" style="padding: 0; background: none; border: none; box-shadow: none;">
+            <div class="letter-card">
+                <h1 style="color: #c70039; text-align: center; font-size: 2.5rem; margin-top: 0;">Esto es para mi bella durmientee</h1>
+                
+                <p>Amor, si estás leyendo esto es porque prestaste atención a cada detalle de nuestra semana. Eso me demuestra, una vez más, lo especial que eres y serás por siempre.</p>
+
+                <p>Quería escribirte esto para recordarte algo simple pero vital: <span class="highlight">Me haces inmensamente feliz, me haces sentirme tu bebecito chiquito.</span></p>
+
+                <p>
+                  Lo unico que tengo como proposito es hacerte sentir la mujer mas feliz, porque haciendo eso 
+                  mi vida todo tiene sentido, porque cuando estas enojadita, rarita o seria pienso en todo
+                  por hacerte feliz y asi sentirme bien.  
+                </p>
+
+                <p>A veces me quedo pensando en la suerte que tengo. Entre muchas personas, coincidimos tú y yo. Y no solo coincidimos, sino que conectamos de una forma que ni yo mismo puedo explicar, solo sé que <strong>mi corazón sabe que eres la persona con la que quiero compartir toda mi vida.</strong></p>
+
+                <p>Estoy enamorado de ti, de tus gestos, de tu sonrisita (la mejor de todas), de ti completita. Eres perfecta para mí y eso hace que realmente no importa lo que digan los demás, ante mis ojos eres lo más bello del mundo.</p>
+
+                <p>Prometo seguir llenando tus días de detalles, de amor infinito. Gracias por ser mi compañera, mi equipo, hacerme sentir tan especial. En fin, eres mi complemento ideal.</p>
+
+                <p>
+                    Aunque a veces sea una persona inmadura o que demuestre acciones que te lastimen, discúlpame porque yo necesito de ti para poder seguir viviendo.
+                </p>
+                <p>
+                    Antes de continuar:
+                </p>
+                <p class="highlight" style="text-align: center; font-size: 1.3rem; margin-top: 30px;">
+                    Siempreeee juntitosssss.
+                </p>
+                <p>
+                    Eres mi primer y último pensamiento de cada uno de mis días, y el imaginarme esa sonrisa tan preciosa que tienes me hace ser súper feliz.
+                </p>
+                <p>
+                    Necesito que siempre recuerdes que me encantas, me fascinasss, te adorooooo, podria decir miles de cosas
+                    pero al final eres y siempre seras lo mejor de mi vida y el amor de mi vida.
+                </p>
+                <p>
+                    Espero y el regalo de ayer te haya gustado demasiado porque lo unico que me importa en 
+                    esta vida es hacerte v verte feliz.
+                </p>
+                <p class="highlight" style="text-align: center; font-size: 1.3rem; margin-top: 30px;">
+                    Te amo con toda mi alma, más de lo que mis palabras puedan demostrar.
+                </p>
+
+               <div style="text-align: center; margin-top: 30px; font-family: 'Great Vibes'; font-size: 2rem; color: #001f3f;">
+                    Siempre seré tuyo pelucheee, <br> Atte. Agustino❤️
+                </div>
+
+               <center> <p>
+                    Te espero la otra semana con otra sorpresita amor de mi vida.
+                </p></center>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN DE NIVELES ---
+        const levels = [
+            { day: "Lunes", answer: "050925" },
+            { day: "Martes", answer: "septiembre" },
+            { day: "Miércoles", answer: "viernes" },
+            { day: "Jueves", answer: "peluche" },
+            { day: "Viernes", answer: "amartesiempre" },
+            { day: "Sábado", answer: "siemprejuntitos" }
+        ];
+
+        let currentLevel = 0;
+
+        // Elementos del DOM
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const transitionScreen = document.getElementById('transition-screen');
+        const finalLetterScreen = document.getElementById('final-letter-screen');
+        const dayTitle = document.getElementById('day-title');
+        const passwordInput = document.getElementById('password-input');
+        const errorMsg = document.getElementById('error-msg');
+        const music = document.getElementById('bg-music');
+
+        // FONDO DE CORAZONES FLOTANTES
+        function createBackgroundHearts() {
+            const container = document.getElementById('hearts-bg');
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                heart.style.animationDuration = (Math.random() * 10 + 5) + 's';
+                container.appendChild(heart);
+                setTimeout(() => heart.remove(), 15000);
+            }, 800);
+        }
+        createBackgroundHearts();
+
+        // INICIAR JUEGO Y MÚSICA
+        function startGame() {
+            welcomeScreen.style.display = 'none';
+            gameScreen.classList.add('active');
+            
+            // Iniciar música suavemente
+            music.volume = 0.5; 
+            music.play().catch(error => {
+                console.log("El navegador bloqueó la reproducción automática. Se activará al siguiente click.");
+            });
+
+            updateLevelUI();
+        }
+
+        // --- LÓGICA DEL JUEGO ---
+        function updateLevelUI() {
+            dayTitle.innerText = `Clave del ${levels[currentLevel].day}`;
+            passwordInput.value = '';
+            passwordInput.focus();
+            errorMsg.innerText = '';
+        }
+
+        function checkPassword() {
+            const userInput = passwordInput.value.toLowerCase().trim();
+            const correctAnswer = levels[currentLevel].answer;
+
+            // Intenta reproducir música si no sonó antes
+            if (music.paused) { music.play(); }
+
+            if (userInput === correctAnswer) {
+                confettiEffect();
+                currentLevel++;
+
+                if (currentLevel < levels.length) {
+                    errorMsg.style.color = '#4cd137';
+                    errorMsg.innerText = 'Le atinaste pelona❤️';
+                    setTimeout(updateLevelUI, 1000);
+                } else {
+                    gameScreen.style.display = 'none';
+                    showFinalSequence();
+                }
+            } else {
+                passwordInput.classList.add('shake');
+                errorMsg.style.color = '#ff6b6b';
+                errorMsg.innerText = 'Esa no es, amorcito. Piensa en mi';
+                setTimeout(() => {
+                    passwordInput.classList.remove('shake');
+                }, 500);
+            }
+        }
+
+        passwordInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") { checkPassword(); }
+        });
+
+        function showFinalSequence() {
+            transitionScreen.classList.add('active');
+            setTimeout(() => {
+                transitionScreen.style.display = 'none';
+                finalLetterScreen.classList.add('active');
+                confettiExplosion(); 
+            }, 6000); // 6 segundos de lectura
+        }
+
+        // --- CONFETI ---
+        function confettiEffect() {
+            const colors = ['#ff4d4d', '#ffffff', '#ff9a9e'];
+            for(let i=0; i<30; i++) { createConfetti(colors); }
+        }
+
+        function confettiExplosion() {
+            const colors = ['#ff4d4d', '#ffffff', '#ff9a9e', '#ffd700'];
+            for(let i=0; i<150; i++) { createConfetti(colors); }
+        }
+
+        function createConfetti(colors) {
+            const conf = document.createElement('div');
+            conf.style.position = 'fixed';
+            conf.style.width = '10px';
+            conf.style.height = '10px';
+            conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            conf.style.left = Math.random() * 100 + 'vw';
+            conf.style.top = '-10px';
+            conf.style.zIndex = '9999';
+            conf.style.borderRadius = '50%';
+            conf.style.transition = 'all 2s ease-out';
+            document.body.appendChild(conf);
+
+            setTimeout(() => {
+                conf.style.transform = `translateY(${Math.random() * 80 + 20}vh) translateX(${Math.random() * 100 - 50}px)`;
+                conf.style.opacity = '0';
+            }, 10);
+            setTimeout(() => conf.remove(), 2000);
+        }
+    </script>
+</body>
+</html>

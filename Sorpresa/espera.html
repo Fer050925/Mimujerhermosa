@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una Sorpresa Para Ti</title>
+    <style>
+        /* Importamos fuentes elegantes */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Montserrat:wght@300;500&display=swap');
+
+        /* Configuración General - NUEVO FONDO */
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            /* Degradado elegante de noche azul/morado */
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Elementos flotantes de fondo (Corazones/Destellos) */
+        .bg-shape {
+            position: absolute;
+            top: -10%;
+            color: rgba(255, 223, 186, 0.4); /* Color dorado suave */
+            animation: floatDown linear infinite;
+            z-index: 0;
+            font-size: 20px;
+        }
+
+        @keyframes floatDown {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Tarjeta Principal (Efecto Vidrio Oscuro) */
+        .container {
+            background: rgba(0, 0, 0, 0.3); /* Fondo más oscuro */
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            max-width: 700px;
+            width: 90%;
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ffdfba; /* Título dorado */
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* El Contador */
+        #countdown {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            min-width: 80px;
+            border: 1px solid rgba(255, 223, 186, 0.2);
+        }
+
+        .number {
+            font-size: 2.8rem;
+            font-weight: 500;
+            color: #ffdfba; /* Números dorados */
+        }
+
+        .label {
+            font-size: 0.75rem;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        /* Sección de la Sorpresa (Oculta al inicio) */
+        #surprise-container {
+            display: none; /* Se mantiene oculto hasta que llegue la fecha */
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .reveal-btn {
+            background: #ffdfba; /* Botón dorado */
+            color: #302b63; /* Texto oscuro */
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(255, 223, 186, 0.4);
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .reveal-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            background: #fff;
+            box-shadow: 0 0 30px rgba(255, 223, 186, 0.7);
+        }
+        
+        .pulse {
+             animation: pulse-animation 2s infinite;
+        }
+        
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0 rgba(255, 223, 186, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 223, 186, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 223, 186, 0); }
+        }
+
+        .message-box {
+            margin-top: 25px;
+            animation: fadeIn 2s ease-in;
+        }
+
+        .message-box p {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            color: #f0f0f0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="shapes-container"></div>
+
+    <div class="container">
+        <h1 id="main-title">Revelación de tu sorpresa</h1>
+        <p class="subtitle" id="main-subtitle">Contando los segundos para un momento mágico...</p>
+        
+        <div id="countdown">
+            <div class="time-box">
+                <span class="number" id="days">--</span>
+                <span class="label">Días</span>
+            </div>
+            <div class="time-box">
+                <span class="number" id="hours">--</span>
+                <span class="label">Horas</span>
+            </div>
+            <div class="time-box">
+                <span class="number" id="minutes">--</span>
+                <span class="label">Min</span>
+            </div>
+            <div class="time-box">
+                <span class="number" id="seconds">--</span>
+                <span class="label">Seg</span>
+            </div>
+        </div>
+
+        <div id="surprise-container">
+            <button class="reveal-btn" onclick="revealSurprise()">✨ Descubrir la Sorpresa ✨</button>
+            
+            <div id="final-message" class="message-box" style="display:none;">
+                <h1>¡Ha llegado el momento!</h1>
+                <p>
+                    Mi amor, he estado esperando mucho este día.<br>
+                    (Escribe aquí tu mensaje especial sobre la sorpresa).<br>
+                    ¡Te amo!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN CRÍTICA DE LA FECHA ---
+        // IMPORTANTE: El próximo viernes 5 de diciembre es en 2025.
+        // Verifica que el año sea el correcto para tu sorpresa.
+        const targetDateStr = "December 5, 2025 12:00:00"; 
+        const targetDate = new Date(targetDateStr).getTime();
+        let timerInterval;
+
+        // --- FUNCIÓN PRINCIPAL DEL CONTADOR ---
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (isNaN(targetDate)) {
+                 console.error("Error en el formato de fecha");
+                 document.getElementById("main-subtitle").innerText = "Error en la configuración de la fecha.";
+                 return;
+            }
+
+            // Cálculos de tiempo
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Actualizar HTML solo si la fecha no ha pasado
+            if (distance > 0) {
+                document.getElementById("days").innerText = days < 10 ? "0" + days : days;
+                document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+                document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+                document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+            } else {
+                // ¡EL TIEMPO SE ACABÓ!
+                clearInterval(timerInterval);
+                finishCountdown();
+            }
+        }
+
+        // Función que se ejecuta cuando el tiempo termina
+        function finishCountdown() {
+            document.getElementById("countdown").style.display = "none";
+            document.getElementById("main-title").innerText = "¡Sorpresa!";
+            document.getElementById("main-subtitle").innerText = "Es hora de ver lo que preparé para ti.";
+            document.getElementById("surprise-container").style.display = "flex";
+            document.querySelector(".reveal-btn").classList.add("pulse");
+        }
+
+        // --- FUNCIÓN DEL BOTÓN DE REVELACIÓN ---
+        function revealSurprise() {
+            const btn = document.querySelector(".reveal-btn");
+            btn.style.display = "none"; // Ocultar botón
+            document.getElementById("final-message").style.display = "block"; // Mostrar mensaje
+            
+            // Intensificar efectos de fondo (más rápido y más cantidad)
+            startBackgroundEffects(true);
+        }
+
+        // --- GENERADOR DE EFECTOS DE FONDO (Estrellas/Corazones) ---
+        let shapeInterval;
+        function startBackgroundEffects(intense = false) {
+            const container = document.getElementById('shapes-container');
+            if(intense && shapeInterval) clearInterval(shapeInterval);
+            
+            const speed = intense ? 100 : 400; // Velocidad de generación
+
+            shapeInterval = setInterval(() => {
+                const shape = document.createElement('div');
+                shape.classList.add('bg-shape');
+                // Alternar entre corazón y estrella
+                shape.innerHTML = Math.random() > 0.5 ? '❤' : '✨'; 
+                shape.style.left = Math.random() * 100 + "vw";
+                shape.style.animationDuration = (Math.random() * 5 + (intense ? 3 : 6)) + "s";
+                shape.style.fontSize = Math.random() * 20 + 10 + "px";
+                container.appendChild(shape);
+                
+                setTimeout(() => { shape.remove(); }, 10000);
+            }, speed);
+        }
+
+        // --- INICIALIZACIÓN ---
+        // 1. Ejecutar inmediatamente para evitar que se vean "ceros" al inicio
+        updateCountdown();
+        // 2. Configurar el intervalo para que se actualice cada segundo
+        timerInterval = setInterval(updateCountdown, 1000);
+        // 3. Iniciar efectos de fondo suaves
+        startBackgroundEffects(false);
+
+    </script>
+</body>
+</html>

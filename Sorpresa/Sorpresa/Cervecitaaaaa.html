@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti, Mi Amor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        /* --- ESTILOS CSS --- */
+        :root {
+            --primary-color: #ff8fa3; /* Rosa Gerbera */
+            --secondary-color: #ffb347; /* Naranja suave */
+            --bg-color: #fff5f8; 
+            --text-color: #4a4a4a;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px; /* Reducido para móviles */
+            overflow: hidden; /* Importante para que los corazones no creen scroll */
+            position: relative;
+        }
+
+        /* Títulos */
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5em; /* Un poco más pequeño base para móviles */
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        h2 {
+            font-size: 1em;
+            font-weight: 400;
+            margin-bottom: 20px;
+            z-index: 10;
+            padding: 0 10px;
+        }
+
+        /* Contenedor Principal */
+        .container {
+            background: rgba(255, 255, 255, 0.95); /* Más opaco para lectura */
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 10; 
+            max-width: 500px;
+            width: 90%; /* Ocupa el 90% del ancho en móviles */
+            position: relative;
+        }
+
+        /* Sección del Contador */
+        .counter-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #ffd1dc;
+        }
+
+        .timer-title {
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            display: block;
+            font-size: 0.9em;
+        }
+
+        .timer {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap; /* Permite que bajen si no caben */
+        }
+
+        .time-box {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            min-width: 65px;
+            flex: 1; /* Crecen equitativamente */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        .time-box small {
+            font-size: 0.7em;
+            text-transform: uppercase;
+        }
+
+        /* Sección del Generador */
+        .btn-generator {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1em;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 143, 163, 0.4);
+            width: 100%; /* Botón ancho en móvil */
+            max-width: 250px;
+        }
+
+        .btn-generator:hover {
+            transform: scale(1.05);
+            background-color: #ff768e;
+        }
+
+        .btn-generator:active {
+            transform: scale(0.95);
+        }
+
+        #reason-display {
+            margin-top: 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--secondary-color);
+            min-height: 3em; 
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        /* Decoración de Gerberas */
+        .gerbera-decor {
+            position: absolute;
+            opacity: 0.5;
+            z-index: 1; /* Detrás del contenedor, frente al fondo */
+            pointer-events: none;
+        }
+
+        .g-top-left { top: -10px; left: -10px; width: 120px; transform: rotate(-15deg); }
+        .g-bottom-right { bottom: -20px; right: -20px; width: 140px; transform: rotate(20deg); }
+        .g-bottom-left { bottom: 5%; left: 2%; width: 80px; opacity: 0.3; }
+
+        /* Estilos para los Corazones Flotantes */
+        .floating-heart {
+            position: fixed;
+            bottom: -10vh;
+            font-size: 20px;
+            z-index: 0; /* Al fondo de todo */
+            animation: floatUp linear forwards;
+            opacity: 0.7;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- RESPONSIVIDAD (Media Queries) --- */
+        @media (min-width: 768px) {
+            /* Pantallas grandes (PC/Tablet) */
+            h1 { font-size: 3.5em; }
+            .container { padding: 40px; max-width: 600px; }
+            .time-box { min-width: 80px; padding: 15px; }
+            .time-box span { font-size: 2em; }
+            .g-top-left { width: 180px; top: -30px; left: -30px; }
+            .g-bottom-right { width: 200px; bottom: -40px; right: -40px; }
+            .g-bottom-left { width: 120px; }
+            #reason-display { font-size: 1.3em; }
+        }
+    </style>
+</head>
+<body>
+
+    <svg class="gerbera-decor g-top-left" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#ff8fa3" stroke="#ff768e" stroke-width="1">
+        <circle cx="50" cy="50" r="10" fill="#5c3a21"/>
+        <ellipse cx="50" cy="20" rx="5" ry="20"/><ellipse cx="50" cy="80" rx="5" ry="20"/>
+        <ellipse cx="20" cy="50" rx="20" ry="5"/><ellipse cx="80" cy="50" rx="20" ry="5"/>
+        <ellipse cx="29" cy="29" rx="15" ry="5" transform="rotate(45 29 29)"/>
+        <ellipse cx="71" cy="71" rx="15" ry="5" transform="rotate(45 71 71)"/>
+        <ellipse cx="29" cy="71" rx="15" ry="5" transform="rotate(-45 29 71)"/>
+        <ellipse cx="71" cy="29" rx="15" ry="5" transform="rotate(-45 71 29)"/>
+      </g>
+    </svg>
+
+    <svg class="gerbera-decor g-bottom-right" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#ffb347" stroke="#e59400" stroke-width="1">
+        <circle cx="50" cy="50" r="12" fill="#3d2b1f"/>
+         <ellipse cx="50" cy="15" rx="6" ry="25"/><ellipse cx="50" cy="85" rx="6" ry="25"/>
+        <ellipse cx="15" cy="50" rx="25" ry="6"/><ellipse cx="85" cy="50" rx="25" ry="6"/>
+        <ellipse cx="25" cy="25" rx="18" ry="6" transform="rotate(45 25 25)"/>
+        <ellipse cx="75" cy="75" rx="18" ry="6" transform="rotate(45 75 75)"/>
+        <ellipse cx="25" cy="75" rx="18" ry="6" transform="rotate(-45 25 75)"/>
+        <ellipse cx="75" cy="25" rx="18" ry="6" transform="rotate(-45 75 25)"/>
+      </g>
+    </svg>
+    
+    <svg class="gerbera-decor g-bottom-left" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#ffecb3" stroke="#ffd54f" stroke-width="1">
+          <circle cx="50" cy="50" r="8" fill="#5c3a21"/>
+          <ellipse cx="50" cy="20" rx="4" ry="15"/><ellipse cx="50" cy="80" rx="4" ry="15"/>
+        </g>
+    </svg>
+
+    <h1>Para mi persona favorita</h1>
+    <h1>FER</h1>
+    <h2>Un pequeño recuerdito digital solo para ti.</h2>
+
+    <div class="container">
+        <div class="counter-section">
+            <span class="timer-title">Llevamos construyendo nuestra historia:</span>
+            <div class="timer">
+                <div class="time-box">
+                    <span id="days">00</span>
+                    <small>Días</small>
+                </div>
+                <div class="time-box">
+                    <span id="hours">00</span>
+                    <small>Horas</small>
+                </div>
+                <div class="time-box">
+                    <span id="minutes">00</span>
+                    <small>Minutos</small>
+                </div>
+                <div class="time-box">
+                    <span id="seconds">00</span>
+                    <small>Segundos</small>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <p>¿Necesitas un recordatorio de cuánto te amo?</p>
+            <button id="generate-btn" class="btn-generator">Presióname ❤️</button>
+            <p id="reason-display">...</p>
+        </div>
+    </div>
+
+    <script>
+        /* ===========================
+           1. CÓDIGO DEL CONTADOR
+           =========================== */
+        
+        // FECHA: 05 de Septiembre de 2025
+        const startDate = new Date(2025, 8, 5, 0, 0, 0).getTime();
+
+        function updateCounter() {
+            const now = new Date().getTime();
+            const distance = now - startDate;
+
+            // Si la fecha es futura, distance será negativo. 
+            // Usamos Math.abs para mostrar tiempo faltante o tiempo transcurrido sin signos negativos
+            // O simplemente mostramos 0 si aún no ha pasado. 
+            // Aquí asumiremos que quieres contar el tiempo, sea pasado o futuro.
+            
+            const days = Math.floor(Math.abs(distance) / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((Math.abs(distance) % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((Math.abs(distance) % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((Math.abs(distance) % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days < 10 ? "0" + days : days;
+            document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+            document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+            document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+        }
+
+        setInterval(updateCounter, 1000);
+        updateCounter();
+
+        /* ===========================
+           2. GENERADOR DE RAZONES
+           =========================== */
+
+        const razones = [
+            "Por ser la noviecita mas linda del mundo.",
+            "Porque eres la única persona que soporta que cante.",
+            "Por la forma en que me miras cuando crees que no me doy cuenta.",
+            "Porque haces que los días grises se sientan soleados.",
+            "Porque me encata jugar contigo.",
+            "Por tu paciencia infinita cuando me pongo insoportable y dramatico.",
+            "Porque ya eres la PRINCESA que siempre soñe",
+            "Porque puedo ser yo sin ocultar nada.",
+            "Porque por siempre seras mi PELUCHE",
+            "Siempre me acordare de ti con una canción CERVECITA",
+            "Porque estoy orgulloso de lo valiente y hermosa que eres.",
+            "Porque me encanta hacer sentirme amado de la forma en que lo haces.",
+            "Simplemente, porque eres tú. Y tú eres perfecta para mí.",
+            "Porque eres lo que siempre anhele tener en mi vida."
+        ];
+
+        const button = document.getElementById('generate-btn');
+        const display = document.getElementById('reason-display');
+
+        button.addEventListener('click', function() {
+            display.style.opacity = 0;
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * razones.length);
+                display.innerText = "“" + razones[randomIndex] + "”";
+                display.style.opacity = 1;
+            }, 200);
+        });
+
+        /* ===========================
+           3. CORAZONES FLOTANTES DE COLORES
+           =========================== */
+        
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            // Usamos el caracter de corazón
+            heart.innerHTML = '❤'; 
+            
+            // Posición horizontal aleatoria (0 a 100vw)
+            heart.style.left = Math.random() * 100 + "vw";
+            
+            // Duración de animación aleatoria (entre 3s y 8s)
+            heart.style.animationDuration = Math.random() * 5 + 3 + "s";
+            
+            // Tamaño aleatorio
+            const size = Math.random() * 20 + 10; // entre 10px y 30px
+            heart.style.fontSize = size + "px";
+
+            // Colores aleatorios (Paleta que combina con las gerberas)
+            const colors = [
+                '#ff8fa3', // Rosa
+                '#ffb347', // Naranja
+                '#ff6b6b', // Rojo suave
+                '#ffd166', // Amarillo
+                '#cd84f1'  // Lila
+            ];
+            heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+            
+            document.body.appendChild(heart);
+            
+            // Eliminar el corazón del DOM después de que termine la animación
+            setTimeout(() => {
+                heart.remove();
+            }, 8000);
+        }
+
+        // Crear un corazón cada 400 milisegundos
+        setInterval(createHeart, 400);
+
+    </script>
+</body>
+</html>

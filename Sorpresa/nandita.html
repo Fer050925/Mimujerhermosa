@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi Novia ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #ffe4e6;
+            touch-action: pan-y;
+            overflow-x: hidden;
+        }
+
+        .title-font {
+            font-family: 'Pacifico', cursive;
+        }
+
+        .grid-container {
+            display: grid;
+            gap: 2px;
+            margin: 0 auto;
+            user-select: none;
+            touch-action: none; /* Critical for touch dragging */
+            background-color: white;
+            padding: 5px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: fit-content;
+        }
+
+        .cell {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background-color 0.1s;
+        }
+
+        @media (min-width: 640px) {
+            .cell {
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+        }
+
+        .cell.selected {
+            background-color: #fca5a5; /* Red 300 */
+            color: white;
+        }
+
+        .cell.found {
+            background-color: #e11d48; /* Rose 600 */
+            color: white;
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .word-item {
+            font-size: 12px;
+            padding: 4px 8px;
+            background: white;
+            border-radius: 12px;
+            margin: 2px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .word-item.found {
+            text-decoration: line-through;
+            opacity: 0.5;
+            background: #fecdd3;
+        }
+
+        /* Modal styling */
+        .modal {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            color: #fb7185;
+            opacity: 0.3;
+            animation: float 6s infinite ease-in;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Background Hearts -->
+    <div class="heart-bg" id="heartBg"></div>
+
+    <!-- Intro Screen -->
+    <div id="introScreen" class="text-center max-w-md w-full bg-white p-8 rounded-2xl shadow-xl z-10">
+        <h1 class="title-font text-4xl text-rose-600 mb-6">Hola Nandita ❤️</h1>
+        <p class="text-gray-700 mb-6 text-lg">Hice este pequeño juego para ti para que te diviertas un ratito mientras termino de hacer las compras con tu suegrito</p>
+        <p class="text-rose-500 font-bold mb-8">¿Lista para encontrar todas las palabras?</p>
+        <p class="text-rose-500 font-bold mb-8">No olvides cuidar a la criatura</p>
+        <button onclick="startGame()" class="bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105">
+            ¡Comenzar a Jugar!
+        </button>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="hidden flex-col items-center w-full max-w-2xl z-10">
+        <div class="flex justify-between w-full items-center mb-4 px-2">
+            <div>
+                <h2 class="font-bold text-rose-600">Nivel <span id="levelDisplay">1</span>/5</h2>
+                <p id="levelTitle" class="text-sm text-gray-500">Amor</p>
+            </div>
+            <div class="bg-white px-4 py-2 rounded-full shadow text-rose-500 font-bold">
+                <span id="foundCount">0</span>/15
+            </div>
+        </div>
+
+        <!-- The Grid -->
+        <div id="grid" class="grid-container mb-6"></div>
+
+        <!-- Word List -->
+        <div class="bg-white/80 p-4 rounded-xl shadow-lg w-full">
+            <h3 class="text-center text-gray-600 text-sm mb-2 font-bold uppercase tracking-wider">Palabras a encontrar</h3>
+            <div id="wordList" class="flex flex-wrap justify-center"></div>
+        </div>
+    </div>
+
+    <!-- Level Complete Modal -->
+    <div id="levelModal" class="hidden fixed inset-0 modal flex items-center justify-center z-50 px-4">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-sm w-full text-center transform scale-100 transition-transform">
+            <div class="text-6xl mb-4">✨</div>
+            <h2 class="title-font text-3xl text-rose-600 mb-4">¡Muy bien!</h2>
+            <p id="levelMessage" class="text-xl text-gray-800 font-medium mb-8 leading-relaxed"></p>
+            <button onclick="nextLevel()" class="bg-rose-500 text-white font-bold py-3 px-8 rounded-full shadow-lg w-full">
+                Siguiente Nivel ❤️
+            </button>
+        </div>
+    </div>
+
+    <!-- Final Screen -->
+    <div id="finalScreen" class="hidden text-center max-w-md w-full bg-white p-8 rounded-2xl shadow-xl z-10 border-4 border-rose-200">
+        <div class="text-6xl mb-6 animate-bounce">💖</div>
+        <h1 class="title-font text-4xl text-rose-600 mb-6">¡Terminaste todo!</h1>
+        <p class="text-gray-800 text-xl leading-relaxed mb-6 font-medium">
+            "Me encanta estar contigo, te amito muchisimooooo y mientras estoy de compras con tu suegra no olvides que siempre pienso en ti Nandita y la extraño mucho, espero no tardar."
+        </p>
+        <p class="text-rose-400 text-sm">Te veo en un ratito. Te amoooooo.💖</p>
+    </div>
+
+    <script>
+        // --- Game Data ---
+        const levels = [
+            {
+                title: "Nuestro Amor",
+                words: ["AMOR", "BESOS", "CARIÑO", "DULZURA", "FELICIDAD", "JUNTOS", "PASION", "TERNURA", "CORAZON", "VIDA", "ABRAZOS", "SONRISA", "COMPLICES", "NOVIA", "TEAMO"],
+                message: "¡Tu sonrisa ilumina mi mundo entero! 😍"
+            },
+            {
+                title: "Eres...",
+                words: ["HERMOSA", "LISTA", "UNICA", "DIVERTIDA", "PRECIOSA", "PERFECTA", "RADIANTE", "GENIAL", "INCREIBLE", "ESPECIAL", "LINDA", "BELLA", "ADORABLE", "GUAPA", "MAGICA"],
+                message: "Eres la casualidad más bonita de mi vida. ✨"
+            },
+            {
+                title: "Nuestro Futuro",
+                words: ["FUTURO", "VIAJES", "HOGAR", "SUEÑOS", "DESTINO", "SIEMPRE", "ETERNO", "BODA", "FAMILIA", "PLANES", "AVENTURA", "CAMINO", "PAREJA", "CONFIANZA", "APOYO"],
+                message: "Cada día a tu lado es un regalo maravilloso. 🎁"
+            },
+            {
+                title: "Sentimientos",
+                words: ["ADMIRACION", "DESEO", "ALEGRIA", "ILUSION", "MAGIA", "PAZ", "CALMA", "QUERER", "AMAR", "EXTRAÑAR", "SENTIR", "GUSTAR", "ENAMORADO", "FELIZ", "COMPLETO"],
+                message: "Haces que mi corazón lata más fuerte. 💓"
+            },
+            {
+                title: "De Compras (Pensando en ti)",
+                words: ["COMPRAS", "REGALO", "ESPERA", "PACIENCIA", "TIENDA", "MODA", "CAPRICHO", "ANTOJO", "SORPRESA", "VOLVERE", "PRONTO", "LISTA", "CARRITO", "PAGAR", "SALIDA"],
+                message: "¡Ya casi termino! Gracias por esperarme mi amor. 🛍️"
+            }
+        ];
+
+        // --- Game Config ---
+        const gridSize = 14; // Cambiado de 12 a 14 para asegurar que quepan todas las palabras
+        let currentLevelIndex = 0;
+        let grid = [];
+        let foundWords = [];
+        let isSelecting = false;
+        let selectionStart = null;
+        let selectionEnd = null;
+        let selectedCells = [];
+
+        // --- DOM Elements ---
+        const introScreen = document.getElementById('introScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const finalScreen = document.getElementById('finalScreen');
+        const gridEl = document.getElementById('grid');
+        const wordListEl = document.getElementById('wordList');
+        const levelModal = document.getElementById('levelModal');
+        const levelMessage = document.getElementById('levelMessage');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const levelTitle = document.getElementById('levelTitle');
+        const foundCountEl = document.getElementById('foundCount');
+
+        // --- Initialization ---
+        function createHearts() {
+            const container = document.getElementById('heartBg');
+            for(let i=0; i<15; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤';
+                heart.className = 'heart';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                container.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        function startGame() {
+            introScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+            loadLevel(0);
+        }
+
+        // --- Core Logic ---
+
+        function loadLevel(index) {
+            currentLevelIndex = index;
+            foundWords = [];
+            const levelData = levels[index];
+            
+            // Update UI
+            levelDisplay.textContent = index + 1;
+            levelTitle.textContent = levelData.title;
+            foundCountEl.textContent = "0";
+            
+            // Generate Grid
+            generateGrid(levelData.words);
+            renderGrid();
+            renderWordList(levelData.words);
+        }
+
+        function generateGrid(words) {
+            // Initialize empty grid
+            grid = Array(gridSize).fill().map(() => Array(gridSize).fill(''));
+            
+            // Place words
+            const directions = [
+                {x: 1, y: 0}, // Horizontal
+                {x: 0, y: 1}, // Vertical
+                {x: 1, y: 1}, // Diagonal Down-Right
+                {x: 1, y: -1} // Diagonal Up-Right
+            ];
+
+            // Sort words by length (longest first) to fit better
+            const sortedWords = [...words].sort((a, b) => b.length - a.length);
+
+            for (let word of sortedWords) {
+                let placed = false;
+                let attempts = 0;
+                while (!placed && attempts < 100) {
+                    const dir = directions[Math.floor(Math.random() * directions.length)];
+                    const startX = Math.floor(Math.random() * gridSize);
+                    const startY = Math.floor(Math.random() * gridSize);
+
+                    if (canPlaceWord(word, startX, startY, dir)) {
+                        placeWord(word, startX, startY, dir);
+                        placed = true;
+                    }
+                    attempts++;
+                }
+                if(!placed) {
+                    console.warn(`Could not place word: ${word}`);
+                    // Fallback: force placement or restart (simplified here: just fill random later)
+                }
+            }
+
+            // Fill empty spaces
+            const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    if (grid[y][x] === '') {
+                        grid[y][x] = letters.charAt(Math.floor(Math.random() * letters.length));
+                    }
+                }
+            }
+        }
+
+        function canPlaceWord(word, x, y, dir) {
+            if (x + dir.x * (word.length - 1) < 0 || x + dir.x * (word.length - 1) >= gridSize) return false;
+            if (y + dir.y * (word.length - 1) < 0 || y + dir.y * (word.length - 1) >= gridSize) return false;
+
+            for (let i = 0; i < word.length; i++) {
+                const char = grid[y + dir.y * i][x + dir.x * i];
+                if (char !== '' && char !== word[i]) return false;
+            }
+            return true;
+        }
+
+        function placeWord(word, x, y, dir) {
+            for (let i = 0; i < word.length; i++) {
+                grid[y + dir.y * i][x + dir.x * i] = word[i];
+            }
+        }
+
+        function renderGrid() {
+            gridEl.innerHTML = '';
+            gridEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.textContent = grid[y][x];
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    
+                    // Mouse Events
+                    cell.addEventListener('mousedown', handleStart);
+                    cell.addEventListener('mouseenter', handleMove);
+                    
+                    // Touch Events handled by container usually, but let's try direct
+                    // Note: Touch move needs calculation relative to container
+                    
+                    gridEl.appendChild(cell);
+                }
+            }
+            
+            // Global Touch handlers for the grid container to support swipe
+            gridEl.addEventListener('touchstart', handleTouchStart, {passive: false});
+            gridEl.addEventListener('touchmove', handleTouchMove, {passive: false});
+            gridEl.addEventListener('touchend', handleEnd);
+            
+            // Global Mouse up
+            document.addEventListener('mouseup', handleEnd);
+        }
+
+        function renderWordList(words) {
+            wordListEl.innerHTML = '';
+            words.forEach(word => {
+                const div = document.createElement('div');
+                div.className = 'word-item';
+                div.textContent = word;
+                div.id = `word-${word}`;
+                wordListEl.appendChild(div);
+            });
+        }
+
+        // --- Interaction Handlers ---
+
+        function handleStart(e) {
+            isSelecting = true;
+            const el = e.target.closest('.cell');
+            if (!el) return;
+            selectionStart = { x: parseInt(el.dataset.x), y: parseInt(el.dataset.y) };
+            updateSelection(selectionStart);
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault(); // Prevent scroll
+            isSelecting = true;
+            const touch = e.touches[0];
+            const el = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (el && el.classList.contains('cell')) {
+                selectionStart = { x: parseInt(el.dataset.x), y: parseInt(el.dataset.y) };
+                updateSelection(selectionStart);
+            }
+        }
+
+        function handleMove(e) {
+            if (!isSelecting) return;
+            const el = e.target.closest('.cell');
+            if (!el) return;
+            const current = { x: parseInt(el.dataset.x), y: parseInt(el.dataset.y) };
+            updateSelection(current);
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!isSelecting) return;
+            const touch = e.touches[0];
+            const el = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (el && el.classList.contains('cell')) {
+                const current = { x: parseInt(el.dataset.x), y: parseInt(el.dataset.y) };
+                updateSelection(current);
+            }
+        }
+
+        function handleEnd() {
+            if (!isSelecting) return;
+            isSelecting = false;
+            checkSelection();
+            clearSelection();
+        }
+
+        function updateSelection(end) {
+            selectionEnd = end;
+            // Clear previous visual selection (except found ones)
+            document.querySelectorAll('.cell.selected').forEach(el => el.classList.remove('selected'));
+            
+            selectedCells = getLineCells(selectionStart, selectionEnd);
+            
+            selectedCells.forEach(pos => {
+                const index = pos.y * gridSize + pos.x;
+                gridEl.children[index].classList.add('selected');
+            });
+        }
+
+        function getLineCells(start, end) {
+            const cells = [];
+            const dx = end.x - start.x;
+            const dy = end.y - start.y;
+            
+            // Only allow horizontal, vertical, or perfect diagonal
+            if (dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy)) {
+                const steps = Math.max(Math.abs(dx), Math.abs(dy));
+                const xStep = dx === 0 ? 0 : dx / steps;
+                const yStep = dy === 0 ? 0 : dy / steps;
+
+                for (let i = 0; i <= steps; i++) {
+                    cells.push({
+                        x: start.x + i * xStep,
+                        y: start.y + i * yStep
+                    });
+                }
+            }
+            return cells;
+        }
+
+        function clearSelection() {
+            document.querySelectorAll('.cell.selected').forEach(el => el.classList.remove('selected'));
+        }
+
+        function checkSelection() {
+            if (selectedCells.length === 0) return;
+            
+            let word = "";
+            selectedCells.forEach(pos => {
+                word += grid[pos.y][pos.x];
+            });
+
+            // Check if word exists in level list (and handle reverse)
+            const levelWords = levels[currentLevelIndex].words;
+            const reverseWord = word.split('').reverse().join('');
+            
+            if (levelWords.includes(word) && !foundWords.includes(word)) {
+                markFound(word, selectedCells);
+            } else if (levelWords.includes(reverseWord) && !foundWords.includes(reverseWord)) {
+                markFound(reverseWord, selectedCells);
+            }
+        }
+
+        function markFound(word, cells) {
+            foundWords.push(word);
+            
+            // Update Grid Visuals
+            cells.forEach(pos => {
+                const index = pos.y * gridSize + pos.x;
+                gridEl.children[index].classList.add('found');
+            });
+
+            // Update List Visuals
+            const wordItem = document.getElementById(`word-${word}`);
+            if (wordItem) wordItem.classList.add('found');
+
+            // Update Counter
+            foundCountEl.textContent = foundWords.length;
+
+            // Check Level Complete
+            if (foundWords.length === levels[currentLevelIndex].words.length) {
+                setTimeout(showLevelComplete, 500);
+            }
+        }
+
+        function showLevelComplete() {
+            levelMessage.textContent = levels[currentLevelIndex].message;
+            levelModal.classList.remove('hidden');
+        }
+
+        function nextLevel() {
+            levelModal.classList.add('hidden');
+            if (currentLevelIndex < levels.length - 1) {
+                loadLevel(currentLevelIndex + 1);
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            gameScreen.classList.add('hidden');
+            gameScreen.classList.remove('flex');
+            finalScreen.classList.remove('hidden');
+            createHearts(); // More hearts!
+        }
+
+    </script>
+</body>
+</html>
+

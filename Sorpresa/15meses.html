@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15 Meses · Carta Especial de Hoy — 05 de Septiembre de 2025</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tipografías botánicas y manuscritas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            olive: {
+              deep: '#3D4A2A',
+              classic: '#6B7F4B',
+              sage: '#A3B18A',
+              mist: '#E6ECE0'
+            },
+            cream: {
+              warm: '#FAF7F0',
+              paper: '#F3EFE4',
+              soft: '#FDFBF7'
+            },
+            gold: {
+              antique: '#C5A059',
+              light: '#DFC58E'
+            },
+            ink: '#2A3022'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            script: ['"Great Vibes"', 'cursive'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Fondo sutil de papelería botánica con textura suave y destellos cálidos */
+    body {
+      background-color: #FAF7F0;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(163, 177, 138, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(197, 160, 89, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(107, 127, 75, 0.11) 0%, transparent 50%);
+      color: #2A3022;
+      overflow-x: hidden;
+    }
+
+    /* Hoja principal con bordes dorados sutiles y profundidad */
+    .botanical-sheet {
+      background: linear-gradient(180deg, #FDFBF7 0%, #FAF7F0 52%, #F3EFE4 100%);
+      box-shadow:
+        0 22px 55px -15px rgba(61, 74, 42, 0.16),
+        0 4px 16px -4px rgba(197, 160, 89, 0.14),
+        inset 0 0 0 1px rgba(197, 160, 89, 0.34);
+      position: relative;
+    }
+
+    /* Marco interior delicado de papelería */
+    .botanical-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(107, 127, 75, 0.22);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    @media (min-width: 640px) {
+      .botanical-sheet::before {
+        inset: 18px;
+        border-radius: 22px;
+      }
+    }
+
+    /* Animación de entrada suave para la carta y sus párrafos */
+    @keyframes fadeRise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-card {
+      animation: fadeRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .reveal-paragraph {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal-paragraph.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Sello de cera botánico en verde olivo y dorado */
+    .wax-seal-badge {
+      background: radial-gradient(circle at 32% 28%, #7E945B 0%, #6B7F4B 58%, #475632 100%);
+      box-shadow:
+        0 8px 20px rgba(61, 74, 42, 0.28),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.28),
+        inset 0 -2px 4px rgba(34, 43, 22, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-olive-sage/35 selection:text-olive-deep">
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- =========================================================
+         ENCABEZADO: 15 MESES · EDICIÓN DE HOY
+    ========================================================== -->
+    <header class="text-center mb-8 sm:mb-10 reveal-card">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-olive-mist/85 border border-gold-antique/50 text-olive-deep text-xs sm:text-[13px] font-medium tracking-[0.18em] uppercase shadow-sm mb-4">
+        <span class="w-2 h-2 rounded-full bg-gold-antique"></span>
+        <span>15 Meses</span>
+        <span class="text-gold-antique">•</span>
+        <span>05 de septiembre de 2025</span>
+      </div>
+      <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-olive-deep leading-tight tracking-tight">
+        Para mi mujer
+      </h1>
+
+      <p class="font-serif italic text-lg sm:text-xl text-olive-classic mt-2 max-w-2xl mx-auto">
+        Porque la carta de ayer no fue suficiente para escribir todo lo que siento por ti.
+      </p>
+
+      <!-- Contador en vivo desde el 05 de septiembre de 2025 -->
+      <section aria-label="Tiempo transcurrido desde el 05 de septiembre de 2025" class="mt-6">
+        <p class="text-[11px] uppercase tracking-[0.22em] text-olive-classic font-medium mb-3">
+          Estando juntitos desde el 05 de septiembre de 2025
+        </p>
+
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3 max-w-3xl mx-auto">
+          <div class="bg-cream-soft/95 border border-olive-sage/45 rounded-2xl py-3 px-2 shadow-sm">
+            <div id="years" class="font-serif text-2xl sm:text-3xl font-bold text-olive-deep tabular-nums">0</div>
+            <div class="text-[10px] uppercase tracking-[0.16em] text-olive-classic mt-0.5">Años</div>
+          </div>
+
+          <div class="bg-cream-soft/95 border border-olive-sage/45 rounded-2xl py-3 px-2 shadow-sm">
+            <div id="months" class="font-serif text-2xl sm:text-3xl font-bold text-olive-deep tabular-nums">0</div>
+            <div class="text-[10px] uppercase tracking-[0.16em] text-olive-classic mt-0.5">Meses</div>
+          </div>
+
+          <div class="bg-cream-soft/95 border border-olive-sage/45 rounded-2xl py-3 px-2 shadow-sm">
+            <div id="days" class="font-serif text-2xl sm:text-3xl font-bold text-olive-deep tabular-nums">0</div>
+            <div class="text-[10px] uppercase tracking-[0.16em] text-olive-classic mt-0.5">Días</div>
+          </div>
+
+          <div class="bg-cream-soft/95 border border-olive-sage/45 rounded-2xl py-3 px-2 shadow-sm">
+            <div id="hours" class="font-serif text-2xl sm:text-3xl font-bold text-olive-deep tabular-nums">00</div>
+            <div class="text-[10px] uppercase tracking-[0.16em] text-olive-classic mt-0.5">Horas</div>
+          </div>
+
+          <div class="bg-cream-soft/95 border border-olive-sage/45 rounded-2xl py-3 px-2 shadow-sm">
+            <div id="minutes" class="font-serif text-2xl sm:text-3xl font-bold text-olive-deep tabular-nums">00</div>
+            <div class="text-[10px] uppercase tracking-[0.16em] text-olive-classic mt-0.5">Minutos</div>
+          </div>
+
+          <div class="bg-cream-soft/95 border border-gold-antique/55 rounded-2xl py-3 px-2 shadow-sm">
+            <div id="seconds" class="font-serif text-2xl sm:text-3xl font-bold text-gold-antique tabular-nums">00</div>
+            <div class="text-[10px] uppercase tracking-[0.16em] text-olive-classic mt-0.5">Segundos</div>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <!-- =========================================================
+         CARTA ROMÁNTICA PRINCIPAL (HOJA BOTÁNICA)
+    ========================================================== -->
+    <article class="botanical-sheet rounded-3xl px-6 py-10 sm:px-12 sm:py-14 md:px-16 md:py-16 reveal-card">
+
+      <!-- Adorno botánico superior con hojas de olivo y detalle dorado -->
+      <div class="flex flex-col items-center justify-center mb-8 relative">
+        <svg class="w-48 sm:w-56 h-12 text-olive-classic" viewBox="0 0 240 52" fill="none" aria-hidden="true">
+          <!-- Tallo curvo central -->
+          <path d="M18 30C72 17 168 17 222 30" stroke="#6B7F4B" stroke-width="1.35" stroke-linecap="round" />
+          <!-- Hojas izquierdas -->
+          <path d="M52 24C42 11 56 5 66 15C69 19 60 25 52 24Z" fill="#A3B18A" />
+          <path d="M78 21C70 8 84 4 93 14C96 18 86 23 78 21Z" fill="#6B7F4B" />
+          <path d="M65 27C56 38 69 44 78 35C81 31 73 26 65 27Z" fill="#3D4A2A" fill-opacity="0.78" />
+          <!-- Hojas derechas -->
+          <path d="M188 24C198 11 184 5 174 15C171 19 180 25 188 24Z" fill="#A3B18A" />
+          <path d="M162 21C170 8 156 4 147 14C144 18 154 23 162 21Z" fill="#6B7F4B" />
+          <path d="M175 27C184 38 171 44 162 35C159 31 167 26 175 27Z" fill="#3D4A2A" fill-opacity="0.78" />
+          <!-- Detalle central dorado -->
+          <circle cx="120" cy="22" r="4" fill="#C5A059" />
+          <circle cx="109" cy="28" r="2.2" fill="#C5A059" fill-opacity="0.75" />
+          <circle cx="131" cy="28" r="2.2" fill="#C5A059" fill-opacity="0.75" />
+        </svg>
+
+        <div class="mt-2 flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-gold-antique font-medium">
+          <span>Carta de Hoy</span>
+          <span>·</span>
+          <span>15 Meses Contigo</span>
+        </div>
+      </div>
+
+      <!-- Saludo / Dedicatoria -->
+      <h2 class="font-serif text-2xl sm:text-4xl font-semibold text-olive-deep leading-snug mb-7 text-center sm:text-left">
+        A la mujer que cambio e ilumino mi camino desde el <span class="italic font-normal text-olive-classic">05 de septiembre de 2025</span>
+      </h2>
+
+      <!-- Cuerpo de la carta -->
+      <div class="font-serif text-lg sm:text-[1.24rem] leading-[1.82] text-ink/95 space-y-6">
+
+        <p class="reveal-paragraph">
+          Si estás leyendo esto es la continuacion de la cartita de ayer, quiero que lleves siempre presente que eres la mujer con la que soñé y por quien seguiré profundamente enamorado el resto de mi vida. Hoy quise volver a escribirte para seguir celebrando este mesaniversario, porque lo que siento por ti jamas morira.
+        </p>
+
+        <p class="reveal-paragraph">
+          Siempre recuerdo aquel momento en el que fui a comprar las flores donde estaba todo nervioso por hacer esa pregunta tan esoecial que cambiaría mi vida por completo. 
+        </p>
+
+        <p class="reveal-paragraph">
+          Debes recordar que eres una mujer unica, especial, maravillosa, que nadie puede reemplazar, y que siempre estaré a tu lado para cuidarte y protegerte durante el resto de mi vida.
+        </p>
+
+        <p class="reveal-paragraph">
+           Lo unico que quiero hacerte sentir lo valiosa que eres para mí esa sonrisa tuya y esos ojitos tan bonitos me impulsan a seguir adelante y a entregarlo todo para que lo nuestra relacion dure para siempre. Quiero darte las gracias por cada instante compartido juntos tener la fortuna de vivirlos con la mujer más extraordinaria de este mundo.
+        </p>
+
+        <p class="reveal-paragraph">
+          Resulta difícil escribir en esta carta todo lo que siento por ti amor, pero siempre necesiito que salgas a la vida con esa sonrisa y esos ojitos tan bonitos que me enloquecen cada dia mas. Me llena de orgullo ver quién eres sé no ha sido sencillo para ti pero siempre estare para ti en todo lo que necesites y para apoyarte en todo.
+        </p>
+
+        <p class="reveal-paragraph">
+          Únicamente quiero recordarte que te amo con toda mi alma y que no dejaré de estar a tu lado para quererte y protegerte. Gracias por llenar mis días de felicidad y de cariño, gracias por ser la mujer que tanto esperé encontrar y por hacerme sentir el hombre más feliz de este planeta.
+        </p>
+
+      </div>
+
+      <!-- Divisor botánico antes del cierre -->
+      <div class="my-9 flex items-center justify-center gap-4" aria-hidden="true">
+        <span class="h-px flex-1 bg-gradient-to-r from-transparent via-gold-antique/50 to-olive-sage/50"></span>
+        <span class="wax-seal-badge w-9 h-9 rounded-full flex items-center justify-center text-cream-soft text-xs font-serif border border-gold-light/60">
+          15M
+        </span>
+        <span class="h-px flex-1 bg-gradient-to-l from-transparent via-gold-antique/50 to-olive-sage/50"></span>
+      </div>
+
+      <!-- Cierre y firma centrada -->
+      <footer class="space-y-4">
+        <p class="font-script text-2xl sm:text-3xl text-olive-deep leading-relaxed text-center">
+          Feliz mes mi amor. Gracias por ser mi mujer y todo lo que haces por mí.
+        </p>
+
+        <p class="font-script text-2xl sm:text-3xl text-olive-deep leading-snug text-center mt-3">
+          Atte. Agustino
+        </p>
+      </footer>
+
+      <!-- Hoja inferior decorativa sutil -->
+      <div class="mt-8 flex justify-center opacity-80" aria-hidden="true">
+        <svg class="w-28 h-6 text-olive-sage" viewBox="0 0 120 24" fill="none">
+          <path d="M10 12C38 6 82 6 110 12" stroke="#A3B18A" stroke-width="1.2" stroke-linecap="round" />
+          <path d="M46 10C41 4 48 1 53 6C55 8 50 11 46 10Z" fill="#A3B18A" />
+          <path d="M74 10C79 4 72 1 67 6C65 8 70 11 74 10Z" fill="#A3B18A" />
+          <circle cx="60" cy="12" r="2.2" fill="#C5A059" />
+        </svg>
+      </div>
+
+    </article>
+
+    <!-- Nota discreta al pie de página -->
+    <p class="text-center text-xs text-olive-classic/80 mt-6 tracking-wide">
+      05 de septiembre de 2025 · Celebrando nuestros 15 meses juntitos
+    </p>
+
+  </main>
+
+  <script>
+    (function () {
+      // Fecha de inicio: 05 de septiembre de 2025 a las 00:00:00 hora local
+      const startDate = new Date(2025, 8, 5, 0, 0, 0);
+
+      const elYears = document.getElementById('years');
+      const elMonths = document.getElementById('months');
+      const elDays = document.getElementById('days');
+      const elHours = document.getElementById('hours');
+      const elMinutes = document.getElementById('minutes');
+      const elSeconds = document.getElementById('seconds');
+      const elNextFifth = document.getElementById('next-fifth-text');
+
+      function padTwo(num) {
+        return String(num).padStart(2, '0');
+      }
+
+      function updateElapsedTime() {
+        const now = new Date();
+
+        if (now <= startDate) {
+          elYears.textContent = '0';
+          elMonths.textContent = '0';
+          elDays.textContent = '0';
+          elHours.textContent = '00';
+          elMinutes.textContent = '00';
+          elSeconds.textContent = '00';
+        } else {
+          // Calcular años y meses completos transcurridos desde startDate
+          let totalMonths =
+            (now.getFullYear() - startDate.getFullYear()) * 12 +
+            (now.getMonth() - startDate.getMonth());
+
+          let anchor = new Date(
+            startDate.getFullYear(),
+            startDate.getMonth() + totalMonths,
+            startDate.getDate(),
+            startDate.getHours(),
+            startDate.getMinutes(),
+            startDate.getSeconds()
+          );
+
+          if (anchor > now) {
+            totalMonths -= 1;
+            anchor = new Date(
+              startDate.getFullYear(),
+              startDate.getMonth() + totalMonths,
+              startDate.getDate(),
+              startDate.getHours(),
+              startDate.getMinutes(),
+              startDate.getSeconds()
+            );
+          }
+
+          const years = Math.floor(totalMonths / 12);
+          const months = totalMonths % 12;
+
+          const diffMs = now.getTime() - anchor.getTime();
+          const totalSeconds = Math.floor(diffMs / 1000);
+
+          const days = Math.floor(totalSeconds / 86400);
+          const hours = Math.floor((totalSeconds % 86400) / 3600);
+          const minutes = Math.floor((totalSeconds % 3600) / 60);
+          const seconds = totalSeconds % 60;
+
+          elYears.textContent = String(years);
+          elMonths.textContent = String(months);
+          elDays.textContent = String(days);
+          elHours.textContent = padTwo(hours);
+          elMinutes.textContent = padTwo(minutes);
+          elSeconds.textContent = padTwo(seconds);
+        }
+
+        // Cuenta regresiva para el próximo día 5 de cada mes a las 00:00:00
+        if (elNextFifth) {
+          if (now.getDate() === 5) {
+            elNextFifth.textContent = '¡Hoy celebramos nuestro día 5 juntos!';
+          } else {
+            let nextFifth = new Date(now.getFullYear(), now.getMonth(), 5, 0, 0, 0);
+            if (now >= nextFifth) {
+              nextFifth = new Date(now.getFullYear(), now.getMonth() + 1, 5, 0, 0, 0);
+            }
+            const remSec = Math.max(0, Math.floor((nextFifth.getTime() - now.getTime()) / 1000));
+            const rDays = Math.floor(remSec / 86400);
+            const rHours = Math.floor((remSec % 86400) / 3600);
+            const rMins = Math.floor((remSec % 3600) / 60);
+            const rSecs = remSec % 60;
+            elNextFifth.textContent = `Faltan ${rDays}d ${padTwo(rHours)}h ${padTwo(rMins)}m ${padTwo(rSecs)}s para nuestro próximo día 5`;
+          }
+        }
+      }
+
+      function updateElapsedTime() {
+        const now = new Date();
+
+        if (now <= startDate) {
+          elYears.textContent = '0';
+          elMonths.textContent = '0';
+          elDays.textContent = '0';
+          elHours.textContent = '00';
+          elMinutes.textContent = '00';
+          elSeconds.textContent = '00';
+          return;
+        }
+
+        // Calcular años y meses completos transcurridos desde startDate
+        let totalMonths =
+          (now.getFullYear() - startDate.getFullYear()) * 12 +
+          (now.getMonth() - startDate.getMonth());
+
+        let anchor = new Date(
+          startDate.getFullYear(),
+          startDate.getMonth() + totalMonths,
+          startDate.getDate(),
+          startDate.getHours(),
+          startDate.getMinutes(),
+          startDate.getSeconds()
+        );
+
+        if (anchor > now) {
+          totalMonths -= 1;
+          anchor = new Date(
+            startDate.getFullYear(),
+            startDate.getMonth() + totalMonths,
+            startDate.getDate(),
+            startDate.getHours(),
+            startDate.getMinutes(),
+            startDate.getSeconds()
+          );
+        }
+
+        const years = Math.floor(totalMonths / 12);
+        const months = totalMonths % 12;
+
+        const diffMs = now.getTime() - anchor.getTime();
+        const totalSeconds = Math.floor(diffMs / 1000);
+
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        elYears.textContent = String(years);
+        elMonths.textContent = String(months);
+        elDays.textContent = String(days);
+        elHours.textContent = padTwo(hours);
+        elMinutes.textContent = padTwo(minutes);
+        elSeconds.textContent = padTwo(seconds);
+      }
+
+      updateElapsedTime();
+      setInterval(updateElapsedTime, 1000);
+
+      // Aparición escalonada y suave de cada párrafo de la carta
+      const paragraphs = document.querySelectorAll('.reveal-paragraph');
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+        );
+
+        paragraphs.forEach((p, index) => {
+          p.style.transitionDelay = `${Math.min(index * 90, 450)}ms`;
+          observer.observe(p);
+        });
+      } else {
+        paragraphs.forEach((p) => p.classList.add('is-visible'));
+      }
+    })();
+  </script>
+</body>
+</html>

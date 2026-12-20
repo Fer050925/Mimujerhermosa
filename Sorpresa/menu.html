@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Mis recuerdos</title>
+	<style>
+		:root { color-scheme: light; --ink: #413238; --rose: #bd6179; --paper: #fffaf6; }
+		* { box-sizing: border-box; }
+		body {
+			margin: 0; min-height: 100vh; padding: 48px 20px 64px;
+			color: var(--ink); font-family: Georgia, "Times New Roman", serif;
+			background: radial-gradient(ellipse at top, #fff 0%, #fff8f4 48%, #f8e9e7 100%);
+		}
+		main { width: min(940px, 100%); margin: auto; }
+		header { text-align: center; margin: 10px 0 34px; }	
+		.ornament { color: var(--rose); font-size: 24px; letter-spacing: 12px; }
+		h1 { margin: 10px 0; font-size: clamp(2.2rem, 7vw, 3.8rem); font-weight: 400; }
+		header p { margin: 0; color: #806b70; font: 16px/1.6 system-ui, sans-serif; }
+		#status { min-height: 24px; text-align: center; color: #806b70; font: 14px/1.5 system-ui, sans-serif; }
+		.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+		.card {
+			display: block; min-height: 150px; padding: 23px; border: 1px solid #f0dadd;
+			border-radius: 18px; color: inherit; text-decoration: none; background: rgba(255,255,255,.82);
+			box-shadow: 0 8px 24px #7544520b; transition: transform .18s, box-shadow .18s;
+		}
+		.card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px #75445220; }
+		.icon { display: block; margin-bottom: 12px; font-size: 25px; }
+		.card strong { display: block; overflow-wrap: anywhere; font-size: 19px; font-weight: 400; }
+		.card small { display: block; margin-top: 8px; color: #907b80; font: 13px system-ui, sans-serif; }
+		.empty { grid-column: 1/-1; padding: 32px 20px; text-align: center; color: #806b70; font: 15px/1.7 system-ui, sans-serif; }
+		.viewer { display: none; height: 100vh; }
+		.viewer-bar { height: 58px; display: flex; align-items: center; justify-content: center; padding: 8px 14px; background: #fffaf6; border-bottom: 1px solid #f0dadd; }
+		.viewer-bar a {
+			color: var(--ink); text-decoration: none; font: 600 14px system-ui, sans-serif;
+			padding: 8px 16px; border: 1px solid #d9b5bf; border-radius: 999px;
+			background: #fff; box-shadow: 0 3px 10px #75445218;
+			transition: background .18s, transform .18s, box-shadow .18s;
+		}
+		.viewer-bar a:hover { background: #fff2f4; transform: translateY(-1px); box-shadow: 0 5px 14px #75445224; }
+		.viewer iframe { width: 100%; height: calc(100vh - 58px); border: 0; background: white; }
+		body.viewing { overflow: hidden; padding: 0; }
+		body.viewing main { display: none; }
+		body.viewing .viewer { display: block; }
+		@media (max-width: 520px) { body { padding: 30px 16px 48px; } }
+	</style>
+</head>
+<body>
+	<main>
+		<header>
+			<div class="ornament">♡ · ♡ · ♡</div>
+			<h1>Nuestros recuerdos amor mio</h1>
+			<p>Un pequeño lugar para volver a abrir cada cartita y recuerdo que he te dado con todo el amor durante este tiempo.</p>
+		</header>
+
+		<div id="status" role="status">Cartitas disponibles</div>
+		<section class="grid" id="cards" aria-live="polite"></section>
+	</main>
+	<section class="viewer" aria-label="Cartita">
+		<div class="viewer-bar"><a id="backToMenu" href="./menu.html">← Ver otra cartita</a></div>
+		<iframe id="cartitaFrame" title="Cartita seleccionada"></iframe>
+	</section>
+
+	<script>
+		const cards = document.getElementById('cards');
+		const status = document.getElementById('status');
+		const params = new URLSearchParams(location.search);
+		const openPage = params.get('open');
+		const menuUrl = new URL('./menu.html', location.href);
+
+		if (openPage) {
+			const pageUrl = new URL(openPage, location.href);
+			if (pageUrl.origin === location.origin) {
+				document.body.classList.add('viewing');
+				document.getElementById('cartitaFrame').src = pageUrl.href;
+				document.getElementById('backToMenu').href = menuUrl.href;
+			}
+		}
+
+		// Puedes mantener aquí entradas adicionales si lo deseas.
+		const entries = [];
+
+		const folderUrl = new URL('./', location.href);
+		const menuName = decodeURIComponent(location.pathname.split('/').pop() || 'menu.html').toLowerCase();
+
+		function readableName(fileName) {
+			return decodeURIComponent(fileName)
+				.replace(/\.html?$/i, '')
+				.replace(/[-_]+/g, ' ')
+				.replace(/\b\w/g, letter => letter.toUpperCase());
+		}
+
+		async function findCartitas() {
+			const found = new Map(entries.map(entry => [entry.url, entry.name]));
+			const visitedFolders = new Set();
+
+			async function scanFolder(folder) {
+				const folderPath = folder.pathname;
+				if (visitedFolders.has(folderPath)) return;
+				visitedFolders.add(folderPath);
+
+				try {
+					const response = await fetch(folder, { cache: 'no-store' });
+					if (!response.ok) return;
+
+					const html = await response.text();
+					const documentListing = new DOMParser().parseFromString(html, 'text/html');
+					const subfolders = [];
+
+					for (const link of documentListing.querySelectorAll('a[href]')) {
+						const rawHref = link.getAttribute('href');
+						const url = new URL(rawHref, folder);
+						if (url.origin !== location.origin || !url.pathname.startsWith(folderUrl.pathname)) continue;
+						if (url.pathname === folderUrl.pathname && url.search === '') continue;
+
+						const pathName = decodeURIComponent(url.pathname);
+						const fileName = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '').toLowerCase();
+						const isFolder = url.pathname.endsWith('/') || (!/\.[^/.]+$/.test(pathName) && rawHref && !rawHref.startsWith('#'));
+
+						if (isFolder) {
+							if (!url.pathname.endsWith('/')) url.pathname += '/';
+							subfolders.push(url);
+							continue;
+						}
+
+						if (!/\.html?$/i.test(fileName) || fileName === menuName || fileName === 'index.html') continue;
+						if (!found.has(url.href)) found.set(url.href, readableName(fileName));
+					}
+
+					await Promise.all(subfolders.map(scanFolder));
+				} catch (_) {
+					// El listado automático no está disponible en algunos navegadores o con archivos locales.
+				}
+			}
+
+			await scanFolder(folderUrl);
+			return [...found].map(([url, name]) => ({ name, url }));
+		}
+
+		function render(allEntries) {
+			cards.replaceChildren();
+			status.textContent = allEntries.length
+				? `${allEntries.length} cartita${allEntries.length === 1 ? '' : 's'} disponible${allEntries.length === 1 ? '' : 's'}.`
+				: 'No se pudieron detectar cartitas en esta carpeta.';
+
+			if (!allEntries.length) {
+				const empty = document.createElement('div');
+				empty.className = 'empty';
+				empty.textContent = 'Abre este menú desde un servidor web para mostrar automáticamente los .html de la carpeta.';
+				cards.append(empty);
+				return;
+			}
+
+			allEntries.forEach(entry => {
+				const link = document.createElement('a');
+				link.className = 'card';
+				const viewerUrl = new URL('./menu.html', location.href);
+				viewerUrl.searchParams.set('open', entry.url);
+				link.href = viewerUrl.href;
+				link.target = '_blank';
+				link.rel = 'noopener';
+				const icon = document.createElement('span');
+				icon.className = 'icon';
+				icon.setAttribute('aria-hidden', 'true');
+				icon.textContent = '💌';
+				const title = document.createElement('strong');
+				title.textContent = entry.name;
+				const detail = document.createElement('small');
+				detail.textContent = 'Abrir cartita';
+				link.append(icon, title, detail);
+				cards.append(link);
+			});
+		}
+
+		findCartitas().then(render);
+	</script>
+</body>
+</html>
+

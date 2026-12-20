@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Nandita ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #ffe66d;
+            --bg: #fffdd0; 
+            --text: #4a4a4a;
+            --mexican-pink: #e4007c; 
+            --cell-size: 7vw; 
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            width: 95%;
+            height: 95vh;
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: var(--primary);
+            font-size: 2rem;
+            margin: 0 0 15px 0;
+        }
+
+        h2 { margin: 10px 0; color: var(--primary); cursor: pointer; font-size: 1.5rem; } 
+
+        p { margin: 10px 0; font-size: 1rem; line-height: 1.4; }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Pacifico', cursive;
+            margin-top: 20px;
+            width: 80%;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);
+            transition: transform 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .btn:active { transform: scale(0.95); }
+        .btn:disabled { background-color: #ccc; box-shadow: none; opacity: 0.5; }
+
+        .section { 
+            display: none; 
+            width: 100%; 
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .section.active { display: flex; animation: fadeIn 0.6s ease-out; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- SOPA DE LETRAS --- */
+        #word-search-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 3px; 
+            margin: 10px auto;
+            width: 100%;
+            max-width: 400px;
+            touch-action: manipulation;
+        }
+
+        .letter {
+            aspect-ratio: 1;
+            background: var(--mexican-pink);
+            color: white; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .letter.selected { background-color: var(--secondary); color: var(--mexican-pink); transform: scale(1.1); }
+        .letter.found { background-color: white; color: var(--mexican-pink); border: 2px solid var(--mexican-pink); }
+
+        .word-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-bottom: 10px; }
+        .word-item { font-size: 0.75rem; padding: 3px 8px; background: #eee; border-radius: 5px; }
+        .word-item.found { text-decoration: line-through; opacity: 0.5; background: #d1ffd1; }
+
+        /* --- TRIVIA --- */
+        .quiz-option {
+            width: 100%;
+            padding: 15px;
+            margin: 8px 0;
+            background: white;
+            border: 2px solid var(--mexican-pink);
+            color: var(--mexican-pink);
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .quiz-option:hover { background: var(--mexican-pink); color: white; }
+        .question-text { font-size: 1.3rem; color: var(--text); margin-bottom: 20px; font-weight: bold; }
+
+        /* --- ROMPECABEZAS --- */
+        #puzzle-container {
+            width: 100%;
+            max-width: 300px; /* Un poco más pequeño para dar espacio */
+            aspect-ratio: 3/4; 
+            margin: 10px auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap: 1px;
+            border: 3px solid var(--primary);
+            background: #eee;
+            position: relative;
+        }
+
+        .puzzle-piece {
+            background-size: 400% 600%;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.3s;
+            position: relative;
+        }
+
+        .puzzle-piece.selected { border: 2px solid red; transform: scale(0.9); z-index: 10; }
+        .puzzle-piece.wrong { opacity: 0.6; filter: grayscale(0.3); }
+        .hint-text { font-size: 0.8rem; color: #888; margin-top: 5px; font-style: italic; }
+
+        /* --- NUEVO: ANIMACIÓN CARTA --- */
+        .envelope-stage {
+            position: relative;
+            width: 280px;
+            height: 350px; /* Altura total del área de animación */
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .paper-letter {
+            position: absolute;
+            bottom: 50px; /* Empieza escondida dentro del sobre */
+            width: 90%;
+            height: 280px;
+            background: #fffdf8;
+            padding: 20px 15px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+            z-index: 1; /* Detrás del frente del sobre */
+            transition: transform 2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-sizing: border-box;
+            overflow-y: auto;
+            border-radius: 5px 5px 0 0;
+            text-align: left;
+            font-size: 0.95rem;
+            border: 1px solid #eee;
+        }
+        
+        .letter-content h3 { font-family: 'Pacifico'; color: var(--mexican-pink); margin-top: 0; }
+
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 120px;
+            background: var(--mexican-pink);
+            z-index: 2; /* Enfrente de la carta */
+            border-top: 8px solid #c20069;
+            border-radius: 0 0 15px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2rem;
+        }
+
+        /* Clase que activa la animación */
+        .letter-active .paper-letter {
+             transform: translateY(-140px); /* Se mueve hacia arriba */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="welcome-screen" class="section active">
+            <h1>¡Felices 3 Meses! ❤️</h1>
+            <h2 style="font-family: 'Pacifico'; color: #444;">Nandita</h2>
+            <br>
+            <p>El tiempo vuela cuando estoy contigo.</p>
+            <p>Prepárate para superar 3 desafíos de amor.</p>
+            <br>
+            <div style="font-size: 40px;">💑</div>
+            <br>
+            <button class="btn" onclick="showScreen('word-search-screen')">Nivel 1: Buscar</button>
+        </div>
+
+        <div id="word-search-screen" class="section">
+            <h2>Nivel 1: Palabras de Amor</h2>
+            <div class="word-list" id="word-list"></div>
+            <div id="word-search-grid"></div>
+            <p id="word-message" style="height: 20px; color: var(--primary); font-weight: bold; font-size: 0.9rem;"></p>
+            <button id="next-level-btn" class="btn" style="padding: 10px;" onclick="showScreen('quiz-screen')" disabled>Nivel 2: Trivia</button>
+        </div>
+
+        <div id="quiz-screen" class="section">
+            <h2>Nivel 2: Nuestra Historia</h2>
+            <p>Demuestra cuánto recuerdas...</p>
+            <br>
+            <div id="quiz-container" style="width: 100%;">
+                <p id="question-text" class="question-text"></p>
+                <div id="options-container"></div>
+            </div>
+        </div>
+
+        <div id="puzzle-screen" class="section">
+            <h2 onclick="forceWin()" title="Clic secreto">Nivel 3: Nuestra Foto</h2>
+            <p style="font-size: 0.8rem; margin-bottom:5px;">Arma este momento especial</p>
+            <div id="puzzle-container"></div>
+            <p class="hint-text">Nota: Las piezas opacas están mal colocadas.</p>
+            <p id="puzzle-message" style="color:var(--primary); font-weight:bold; height: 20px;"></p>
+            <button id="final-btn" class="btn" onclick="showScreen('letter-screen')" disabled>¡Sorpresa!</button>
+        </div>
+
+        <div id="letter-screen" class="section">
+            <h2>Una carta para ti...</h2>
+            
+            <div class="envelope-stage">
+                <div class="paper-letter">
+                    <div class="letter-content">
+                        <h3>Mi amorcito Nandita:</h3>
+                        <p>No puedo creer que ya hayan pasado 3 meses. Parece que fue ayer cuando empezamos esta aventura, pero a la vez siento que te conozco de toda la vida.</p>
+                        <p>Estos meses han sido los más bonitos. Gracias por tu cariño, por las risas y por ser tú. Me haces muy feliz.</p>
+                        <p>Te amo muchísimooooo.</p>
+                        <p style="text-align: right;"><b>- Gusgus</b></p>
+                        </div>
+                </div>
+                <div class="envelope-front">💌</div>
+            </div>
+
+            <button class="btn" onclick="showScreen('final-screen')">Ver Video Final ✨</button>
+        </div>
+
+        <div id="final-screen" class="section">
+            <h1>¡Te Amo! 🌹</h1>
+            <p>Disfruta este pequeño video que hice para ti.</p>
+            <br>
+            <div style="font-size: 50px;">🎬</div>
+            <br>
+            <a href="https://drive.google.com/file/d/1rf2NaianQ38aBjp51A34JnC5oaVNA_ak/view?usp=sharing" target="_blank" class="btn" style="text-decoration:none; display:inline-block; box-sizing: border-box;">Abrir Video</a>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        //  CONFIGURACIÓN
+        // ==========================================
+        const driveImageLink = "https://drive.google.com/file/d/1zAksCX0JsH0b3ITNfnN8NT0z4JYQDvPB/view?usp=sharing"; 
+        
+        // PREGUNTAS DE TRIVIA (¡RECUERDA EDITARLAS!)
+        const quizData = [
+            {
+                question: "¿En qué mes empezamos a ser novios?", 
+                options: ["Agosto", "Septiembre", "Octubre"],
+                correct: 1 
+            },
+            {
+                question: "¿Cuál es mi comida favorita?",
+                options: ["Tacos", "Pizza", "Tu Mamasitaaa"],
+                correct: 2 
+            },
+            {
+                question: "¿Qué es lo que más me gusta de ti?",
+                options: ["Tu sonrisa", "Todo", "Tus ojos"],
+                correct: 1 
+            }
+        ];
+
+        // LISTA DE PALABRAS
+        const words = ["NANDITA", "GUSGUS", "AMOR", "SEPTIEMBRE", "DICIEMBRE", "JUNTOS", "TEAMO", "FELICIDAD", "CARIÑO", "TERNURA", "PASION", "VIDA", "CORAZON", "SIEMPRE"]; 
+        // ==========================================
+
+        function showScreen(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            // Iniciar juegos según la pantalla
+            if(id === 'puzzle-screen') initPuzzle();
+            if(id === 'quiz-screen') loadQuestion();
+            
+            // ACTIVAR ANIMACIÓN DE CARTA SI ES LA PANTALLA DE CARTA
+            if(id === 'letter-screen') {
+                // Pequeño retraso para que se aprecie la animación
+                setTimeout(() => {
+                    document.querySelector('.envelope-stage').classList.add('letter-active');
+                }, 500);
+            }
+        }
+
+        function getDriveDirectLink(url) {
+            let id = "";
+            const parts = url.split('/');
+            for(let p of parts) { if(p.length > 25) { id = p; break; } }
+            if(url.includes("id=")) { id = url.split("id=")[1].split("&")[0]; }
+            return `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
+        }
+
+        // --- TRIVIA LOGIC ---
+        let currentQuestion = 0;
+        function loadQuestion() {
+            if (currentQuestion >= quizData.length) {
+                showScreen('puzzle-screen');
+                return;
+            }
+            const data = quizData[currentQuestion];
+            document.getElementById('question-text').innerText = data.question;
+            const optsDiv = document.getElementById('options-container');
+            optsDiv.innerHTML = '';
+            
+            data.options.forEach((opt, index) => {
+                let btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (selectedIndex === quizData[currentQuestion].correct) {
+                alert("¡Correcto! ❤️");
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                alert("Ups, intenta de nuevo amor... 😅");
+            }
+        }
+
+        // --- SOPA DE LETRAS ---
+        const gridSize = 12; 
+        let grid = [];
+        let foundWordsCount = 0;
+        let firstSelection = null;
+
+        function initWordSearch() {
+            const container = document.getElementById('word-search-grid');
+            const listContainer = document.getElementById('word-list');
+            container.innerHTML = ''; listContainer.innerHTML = '';
+            words.forEach(w => {
+                let span = document.createElement('span');
+                span.className = 'word-item'; span.id = 'w-' + w; span.innerText = w;
+                listContainer.appendChild(span);
+            });
+            for (let i = 0; i < gridSize * gridSize; i++) grid[i] = '-';
+            words.forEach(word => {
+                let placed = false, attempts = 0;
+                while (!placed && attempts < 500) {
+                    attempts++;
+                    let dir = Math.floor(Math.random() * 2);
+                    let step = dir === 0 ? 1 : gridSize;
+                    let start = Math.floor(Math.random() * (gridSize * gridSize));
+                    let r = Math.floor(start / gridSize), c = start % gridSize;
+                    let fits = true;
+                    if (dir === 0) { if (c + word.length > gridSize) fits = false; } 
+                    else { if (r + word.length > gridSize) fits = false; }
+                    if (fits) {
+                        for (let i = 0; i < word.length; i++) {
+                            if(grid[start + (i*step)] !== '-' && grid[start + (i*step)] !== word[i]) fits = false;
+                        }
+                    }
+                    if (fits) {
+                        for (let i = 0; i < word.length; i++) { grid[start + (i * step)] = word[i]; }
+                        placed = true;
+                    }
+                }
+            });
+            const alphabet = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+            grid.forEach((char, index) => {
+                let cell = document.createElement('div');
+                cell.className = 'letter';
+                cell.innerText = char === '-' ? alphabet[Math.floor(Math.random() * alphabet.length)] : char;
+                cell.dataset.index = index;
+                cell.onclick = () => handleCellClick(cell, index);
+                container.appendChild(cell);
+            });
+        }
+
+        function handleCellClick(cell, index) {
+            if (cell.classList.contains('found')) return;
+            document.querySelectorAll('.letter.selected').forEach(c => { if(c !== firstSelection) c.classList.remove('selected'); });
+            if (!firstSelection) {
+                firstSelection = cell;
+                cell.classList.add('selected');
+            } else {
+                checkSelection(parseInt(firstSelection.dataset.index), index);
+                firstSelection.classList.remove('selected');
+                firstSelection = null;
+            }
+        }
+
+        function checkSelection(start, end) {
+            if (start > end) { let temp = start; start = end; end = temp; }
+            let step = 0, diff = end - start;
+            if (diff < gridSize && Math.floor(start/gridSize) === Math.floor(end/gridSize)) step = 1;
+            else if (diff % gridSize === 0) step = gridSize;
+            if (step === 0) return;
+            let wordStr = "", indices = [];
+            for (let i = start; i <= end; i += step) {
+                let c = document.querySelector(`.letter[data-index='${i}']`);
+                wordStr += c.innerText;
+                indices.push(c);
+            }
+            let rev = wordStr.split('').reverse().join('');
+            let found = words.includes(wordStr) ? wordStr : (words.includes(rev) ? rev : null);
+            if (found) {
+                indices.forEach(c => c.classList.add('found'));
+                let item = document.getElementById('w-' + found);
+                if (!item.classList.contains('found')) {
+                    item.classList.add('found');
+                    foundWordsCount++;
+                    document.getElementById('word-message').innerText = "¡Bien! " + found;
+                    if (foundWordsCount === words.length) {
+                        document.getElementById('next-level-btn').disabled = false;
+                        document.getElementById('word-message').innerText = "¡Completado!";
+                    }
+                }
+            }
+        }
+
+        // --- ROMPECABEZAS ---
+        const rows = 6; const cols = 4;
+        let selectedPiece = null;
+
+        function initPuzzle() {
+            const container = document.getElementById('puzzle-container');
+            container.innerHTML = '';
+            const imgUrl = getDriveDirectLink(driveImageLink);
+            let indices = [...Array(rows * cols).keys()];
+            let shuffled = indices.sort(() => Math.random() - 0.5);
+            shuffled.forEach((val, index) => {
+                let piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                let r = Math.floor(val / cols); let c = val % cols;
+                let x = c * (100 / (cols - 1)); let y = r * (100 / (rows - 1));
+                piece.style.backgroundImage = `url('${imgUrl}')`;
+                piece.style.backgroundPosition = `${x}% ${y}%`;
+                piece.dataset.val = val; 
+                piece.onclick = () => clickPiece(piece);
+                container.appendChild(piece);
+            });
+            validateBoard();
+        }
+
+        function clickPiece(piece) {
+            if (!selectedPiece) {
+                selectedPiece = piece;
+                piece.classList.add('selected');
+            } else {
+                let tempPos = piece.style.backgroundPosition;
+                piece.style.backgroundPosition = selectedPiece.style.backgroundPosition;
+                selectedPiece.style.backgroundPosition = tempPos;
+                let tempVal = piece.dataset.val;
+                piece.dataset.val = selectedPiece.dataset.val;
+                selectedPiece.dataset.val = tempVal;
+                selectedPiece.classList.remove('selected');
+                selectedPiece = null;
+                checkWin();
+            }
+        }
+
+        function validateBoard() {
+            document.querySelectorAll('.puzzle-piece').forEach((p, i) => {
+                if (parseInt(p.dataset.val) !== i) { p.classList.add('wrong'); } 
+                else { p.classList.remove('wrong'); }
+            });
+        }
+
+        function checkWin() {
+            validateBoard();
+            let win = true;
+            document.querySelectorAll('.puzzle-piece').forEach((p, i) => {
+                if (parseInt(p.dataset.val) !== i) win = false;
+            });
+            if (win) puzzleSolvedEffect();
+        }
+        
+        function forceWin() {
+            document.querySelectorAll('.puzzle-piece').forEach(p => p.classList.remove('wrong'));
+            puzzleSolvedEffect();
+            alert("El candado se ha abierto. ❤️");
+        }
+
+        function puzzleSolvedEffect() {
+            document.getElementById('puzzle-message').innerText = "¡Perfecto!";
+            document.getElementById('final-btn').disabled = false;
+            document.getElementById('puzzle-container').style.border = "3px solid #00ff00";
+            document.getElementById('puzzle-container').style.boxShadow = "0 0 20px #00ff00";
+        }
+
+        initWordSearch();
+    </script>
+</body>
+</html>

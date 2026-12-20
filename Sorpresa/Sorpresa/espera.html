@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorpresa: 5 Meses Juntos</title>
+    <style>
+        /* Importación de fuentes */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Montserrat:wght@300;500;700&display=swap');
+
+        /* Configuración de fondo y base */
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #1a0633, #8e2de2, #ff512f);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Elementos flotantes */
+        .floating-heart {
+            position: absolute;
+            top: -10%;
+            color: rgba(255, 255, 255, 0.4);
+            animation: fall linear infinite;
+            z-index: 0;
+            user-select: none;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Contenedor principal (Glassmorphism) */
+        .main-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 50px 30px;
+            width: 85%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 2.2rem;
+            color: #ffd1dc;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        /* Estilo del Contador */
+        .countdown-wrapper {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .unit-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px 5px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .unit-number {
+            display: block;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .unit-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+
+        /* Botón de Sorpresa */
+        .btn-surprise {
+            display: none; /* Se activa por JS */
+            background: #fff;
+            color: #ff512f;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255,255,255,0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+        }
+
+        .btn-surprise:hover {
+            transform: translateY(-3px);
+            background: #ffd1dc;
+        }
+
+        /* Mensaje Final */
+        #final-content {
+            display: none;
+            animation: fadeIn 1.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .heart-icon {
+            color: #ff4d4d;
+            font-size: 3rem;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles"></div>
+
+    <div class="main-card">
+        <div id="countdown-section">
+            <h1>Sorpresa por nuestros 5 meses juntos</h1>
+            <p class="tagline">Cada segundo a tu lado cuenta...</p>
+            
+            <div class="countdown-wrapper">
+                <div class="unit-box">
+                    <span class="unit-number" id="d">00</span>
+                    <span class="unit-label">Días</span>
+                </div>
+                <div class="unit-box">
+                    <span class="unit-number" id="h">00</span>
+                    <span class="unit-label">Horas</span>
+                </div>
+                <div class="unit-box">
+                    <span class="unit-number" id="m">00</span>
+                    <span class="unit-label">Min</span>
+                </div>
+                <div class="unit-box">
+                    <span class="unit-number" id="s">00</span>
+                    <span class="unit-label">Seg</span>
+                </div>
+            </div>
+        </div>
+
+        <button id="btn-reveal" class="btn-surprise" onclick="showSurprise()">🎁 ¡Ver mi sorpresa! 🎁</button>
+
+        <div id="final-content">
+            <h1>¡Felices 5 Meses Amor!</h1>
+            <p>No hay palabras para describir lo feliz que me haces.<br> 
+            Gracias por estos 5 meses de pura magia.</p>
+            <div class="heart-icon">❤️</div>
+            <p><strong>¡Te amo con todo mi corazón!</strong></p>
+        </div>
+    </div>
+
+    <script>
+        // --- CAMBIA LA FECHA AQUÍ ---
+        const targetDate = new Date("February 5, 2026 13:00:00").getTime();
+
+        function updateTimer() {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                document.getElementById("countdown-section").style.display = "none";
+                document.getElementById("btn-reveal").style.display = "inline-block";
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById("d").innerText = days.toString().padStart(2, '0');
+            document.getElementById("h").innerText = hours.toString().padStart(2, '0');
+            document.getElementById("m").innerText = minutes.toString().padStart(2, '0');
+            document.getElementById("s").innerText = seconds.toString().padStart(2, '0');
+        }
+
+        function showSurprise() {
+            document.getElementById("btn-reveal").style.display = "none";
+            document.getElementById("final-content").style.display = "block";
+            createHearts(true); // Lluvia intensa
+        }
+
+// Busca esta función al final de tu código y reemplázala para asegurar el tamaño grande:
+function createHearts(intense) {
+    const container = document.getElementById('particles');
+    const icons = ['❤', '💖', '✨', '💕'];
+    const count = intense ? 80 : 15; // Menos cantidad si son más grandes para no saturar
+
+    for(let i = 0; i < count; i++) {
+        setTimeout(() => {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+            heart.style.left = Math.random() * 100 + "vw";
+            
+            // TAMAÑO GRANDE: Aquí ajusté para que varíen entre 40px y 80px
+            heart.style.fontSize = (Math.random() * 40 + 40) + "px"; 
+            
+            heart.style.animationDuration = (Math.random() * 4 + 5) + "s";
+            heart.style.opacity = Math.random() * 0.5 + 0.3; // Transparencia variada para profundidad
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 8000);
+        }, i * (intense ? 70 : 400));
+    }
+}
+
+        setInterval(updateTimer, 1000);
+        updateTimer();
+        createHearts(true); // Lluvia suave inicial
+    </script>
+</body>
+</html>

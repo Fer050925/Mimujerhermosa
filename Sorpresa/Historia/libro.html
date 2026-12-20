@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Historia de Fernanda y Agustin</title>
+    <!-- Tailwind CSS for layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --book-width: 350px;
+            --book-height: 500px;
+            --duration: 0.8s;
+            --cover-color: #8B4513; /* Cuero marrón */
+            --page-bg: #fdfbf7; /* Papel crema */
+        }
+
+        /* Responsive scaling for mobile */
+        @media (max-width: 768px) {
+            :root {
+                --book-width: 85vw;
+                --book-height: 120vw;
+            }
+        }
+
+        body {
+            background-color: #2c2c2c;
+            background-image: radial-gradient(#3a3a3a 1px, transparent 1px);
+            background-size: 20px 20px;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Playfair Display', serif;
+            overflow: hidden;
+        }
+
+        /* 3D Scene */
+        .scene {
+            position: relative;
+            width: var(--book-width);
+            height: var(--book-height);
+            perspective: 1500px;
+        }
+
+        /* The Book Wrapper */
+        .book {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform var(--duration);
+        }
+
+        /* Open State: Shifts the book to the right so it looks centered when open */
+        .book.is-open {
+            transform: translateX(50%);
+        }
+
+        @media (max-width: 768px) {
+            .book.is-open {
+                transform: translateX(0); /* On mobile, we don't shift, we just center via flex */
+            }
+            .scene {
+                width: 100%; 
+                display: flex;
+                justify-content: center;
+            }
+            .book {
+                 width: var(--book-width);
+            }
+        }
+
+        /* Pages (Papers) */
+        .paper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left;
+            transform-style: preserve-3d;
+            transition: transform var(--duration), z-index var(--duration);
+            z-index: 1;
+        }
+
+        /* Layering Logic for Z-Index Management */
+        .paper.flipped {
+            transform: rotateY(-180deg);
+            z-index: 0;
+        }
+
+        /* Front and Back of each paper */
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            backface-visibility: hidden;
+            background-color: var(--page-bg);
+            box-shadow: inset 3px 0px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Centering content vertically */
+            padding: 2rem;
+            box-sizing: border-box;
+            border-radius: 5px 15px 15px 5px;
+            overflow: hidden;
+        }
+
+        .front {
+            z-index: 2;
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            z-index: 1;
+            border-radius: 15px 5px 5px 15px; /* Mirrored radius */
+            box-shadow: inset -3px 0px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Cover Styling */
+        .paper.cover-page .front {
+            background: linear-gradient(135deg, #6e0c0c, #4a0404);
+            color: #d4af37; /* Gold */
+            border: 2px solid #3e0303;
+            box-shadow: inset 5px 0 10px rgba(0,0,0,0.5), 5px 5px 15px rgba(0,0,0,0.3);
+            border-radius: 5px 15px 15px 5px;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .paper.cover-page .back {
+            background: #fdfbf7;
+        }
+
+        /* Decorative Elements */
+        .gold-border {
+            border: 2px solid #d4af37;
+            padding: 20px;
+            height: 90%;
+            width: 90%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .title-font {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .body-font {
+            font-family: 'Lato', sans-serif;
+            line-height: 1.6;
+            color: #4a4a4a;
+        }
+
+        /* Navigation Buttons (Arrows) */
+        .nav-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #8b4513;
+            font-size: 1.5rem;
+            position: absolute;
+            bottom: 20px;
+            transition: transform 0.2s, color 0.2s;
+            z-index: 10;
+        }
+        
+        .nav-btn:hover {
+            transform: scale(1.2);
+            color: #d4af37;
+        }
+
+        .next-btn { right: 20px; }
+        .prev-btn { left: 20px; }
+
+        /* The "Open Book" Button on Cover */
+        .open-book-btn {
+            margin-top: 30px;
+            padding: 10px 30px;
+            background: #d4af37;
+            color: #4a0404;
+            border: none;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        .open-book-btn:hover {
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.4);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+
+        /* Helper for text content */
+        .page-number {
+            position: absolute;
+            bottom: 15px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+        .front .page-number { right: 20px; }
+        .back .page-number { left: 20px; }
+        
+        .heart-icon {
+            color: #d4af37;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .photo-placeholder {
+            width: 80%;
+            height: 150px;
+            background-color: #eaddcf;
+            border: 1px dashed #8b4513;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem auto;
+            color: #8b4513;
+            font-size: 0.9rem;
+            border-radius: 5px;
+            transform: rotate(-2deg);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="scene">
+    <div class="book" id="book">
+        
+        <!-- === HOJA 1: PORTADA / DEDICATORIA === -->
+        <div class="paper cover-page" style="z-index: 5;">
+            <!-- Portada -->
+            <div class="front">
+                <div class="gold-border">
+                    <i class="fas fa-heart heart-icon"></i>
+                    <h1 class="title-font text-5xl mb-4 text-shadow">La Historia de<br>Nuestro Amor</h1>
+                    <div class="w-16 h-1 bg-yellow-500 mb-6"></div>
+                    <h2 class="text-2xl font-light tracking-widest uppercase mb-8">Fernanda<br>&<br>Agustin</h2>
+                    <button class="open-book-btn" onclick="goNext()">Abrir Libro</button>
+                </div>
+            </div>
+            <!-- Atrás de la portada: Dedicatoria -->
+            <div class="back">
+                <div class="h-full flex flex-col justify-center text-center p-4">
+                    <h3 class="text-2xl mb-4 text-red-800">Querida Nanda♥️</h3>
+                    <p class="body-font text-lg italic mb-6">
+                        "Este libro no tiene final, porque cada día escribimos una página nueva juntos. Aquí guardo los momentos que cambiaron nuestra vida."
+                    </p>
+                    <p class="text-right mt-4 font-bold text-red-900"> Con amor, Gus Gus.</p>
+                    
+                    <button class="nav-btn prev-btn" onclick="goPrev()"><i class="fas fa-arrow-left"></i></button>
+                </div>
+                <span class="page-number">i</span>
+            </div>
+        </div>
+
+        <!-- === HOJA 2: DIA 1 & 2 === -->
+        <div class="paper" style="z-index: 4;">
+            <div class="front">
+                <h3 class="text-xl font-bold text-red-900 mb-2">Capítulo 1: El Comienzo</h3>
+                <p class="body-font text-sm">
+                    Recuerdo perfectamente el primer día que hablamos, fue por esa aplicación que agradezco por haberte conocido 
+                    y al animarme a mandarte ese mensaje con el que empezaria esta historia que jamas puede terminar.
+                </p>
+                <p class="body-font text-sm mt-2">
+                    Y pensar que pedir tu instagram me pusiera tan nervioso pero ese fue el primer paso con el que empezo nuestra
+                    bella historia.
+                </p>
+                <button class="nav-btn next-btn" onclick="goNext()"><i class="fas fa-arrow-right"></i></button>
+                <span class="page-number">1</span>
+            </div>
+            <div class="back">
+                <h3 class="text-xl font-bold text-red-900 mb-4">Nuestra primera conversación</h3>
+                <p class="body-font text-sm mb-4">
+                     Esa noche tan maravillosa que te respondi tu historia seria el comienzo de nuestra aventura
+                </p>
+                <p class="body-font text-sm mt-4">
+
+                </p>
+                <button class="nav-btn prev-btn" onclick="goPrev()"><i class="fas fa-arrow-left"></i></button>
+                <span class="page-number">2</span>
+            </div>
+        </div>
+
+        <!-- === HOJA 3: MOMENTOS DIVERTIDOS & VIAJES === -->
+        <div class="paper" style="z-index: 3;">
+            <div class="front">
+                <h3 class="text-xl font-bold text-red-900 mb-2">Risas y Aventuras</h3>
+                <p class="body-font text-sm mb-4">
+                    
+                </p>
+                <p class="body-font text-sm mt-4">
+                    
+                </p>
+                <button class="nav-btn next-btn" onclick="goNext()"><i class="fas fa-arrow-right"></i></button>
+                <span class="page-number">3</span>
+            </div>
+            <div class="back">
+                <h3 class="text-xl font-bold text-red-900 mb-4"></h3>
+                <p class="body-font text-sm">
+                   
+                </p>
+                <p class="body-font text-sm mt-4 mb-4">
+                    
+                </p>
+                <div class="w-full h-px bg-red-200 my-4"></div>
+                <p class="title-font text-2xl text-center text-red-800">
+                    
+                </p>
+                <button class="nav-btn prev-btn" onclick="goPrev()"><i class="fas fa-arrow-left"></i></button>
+                <span class="page-number">4</span>
+            </div>
+        </div>
+
+        <div class="paper" style="z-index: 2;">
+            <div class="front">
+                <h3 class="text-xl font-bold text-red-900 mb-4">Hoy</h3>
+                <p class="body-font text-sm mb-4">
+                   
+                </p>
+                <p class="body-font text-sm mt-4">
+                    Gracias por elegirme todos los días, Nanda♥️.
+                </p>
+                <button class="nav-btn next-btn" onclick="goNext()"><i class="fas fa-arrow-right"></i></button>
+                <span class="page-number">5</span>
+            </div>
+            <div class="back">
+                <!-- Contraportada interior -->
+                <div class="h-full flex flex-col justify-center items-center text-center">
+                    <h2 class="title-font text-4xl text-red-900 mb-4">Continuará...</h2>
+                    <p class="body-font text-sm mb-8">
+                        Aún nos faltan muchas páginas por escribir.
+                    </p>
+                    <div class="text-red-500 text-3xl animate-bounce">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <button class="nav-btn prev-btn" onclick="goPrev()"><i class="fas fa-arrow-left"></i></button>
+                </div>
+            </div>
+        </div>
+        
+         <div class="paper" style="z-index: 1;">
+            <div class="front">
+            </div>
+            <div class="back" style="background: linear-gradient(135deg, #6e0c0c, #4a0404); border: 2px solid #3e0303;">
+                 <div class="gold-border opacity-50 flex items-center justify-center">
+                     <span class="text-yellow-600 font-serif">F & A</span>
+                 </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Referencias al DOM
+    const nextBtn = document.querySelector("#next-btn");
+    const prevBtn = document.querySelector("#prev-btn");
+    const book = document.querySelector("#book");
+    const papers = document.querySelectorAll(".paper");
+
+    // Estado actual
+    let currentLocation = 1;
+    let numOfPapers = papers.length;
+    let maxLocation = numOfPapers + 1;
+
+    function openBook() {
+        book.classList.add("is-open");
+    }
+
+    function closeBook(isAtBeginning) {
+        if(isAtBeginning) {
+            book.classList.remove("is-open");
+        }
+    }
+
+    function goNext() {
+        if (currentLocation < maxLocation) {
+            // Si es la primera página (portada), abrimos el libro visualmente
+            if (currentLocation === 1) {
+                openBook();
+            }
+            
+            // Añadimos la clase flipped a la hoja actual
+            const currentPaper = papers[currentLocation - 1];
+            currentPaper.classList.add("flipped");
+            
+            // Ajuste de Z-Index para que las páginas se apilen bien al girar
+            // Cuando pasa a la izquierda, debe estar encima de las anteriores
+            currentPaper.style.zIndex = currentLocation;
+
+            currentLocation++;
+        }
+    }
+
+    function goPrev() {
+        if (currentLocation > 1) {
+            currentLocation--;
+            
+            const currentPaper = papers[currentLocation - 1];
+            currentPaper.classList.remove("flipped");
+            
+            // Restaurar Z-Index original (invertido en el CSS inicial)
+            // Para simplificar, reseteamos el inline z-index tras la transición
+            setTimeout(() => {
+                currentPaper.style.zIndex = "auto"; 
+                // Restauramos el orden natural definido en el HTML/CSS style
+                let originalZIndex = numOfPapers - (currentLocation - 1); // Aprox logic
+                currentPaper.style.zIndex = originalZIndex + 1; // Ajuste fino
+            }, 400); // Mitad de la animación
+
+            // Si volvemos a la portada, cerramos el libro visualmente
+            if (currentLocation === 1) {
+                closeBook(true);
+            }
+        }
+    }
+    
+    papers.forEach((paper, index) => {
+        paper.style.zIndex = numOfPapers - index;
+    });
+
+</script>
+
+</body>
+</html>

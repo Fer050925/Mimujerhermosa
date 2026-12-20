@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Una sorpresa para ti 💖</title>
+  <!-- Fuentes bonitas de Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: #fff8f8;
+      --card: rgba(255, 255, 255, 0.95);
+      --text: #4d4d4d;
+      --muted: #7a7a7a;
+      --accent: #ee7d91;
+      --accent-soft: #f8dbe2;
+      --border: #f2dce2;
+      --shadow: 0 20px 50px rgba(184, 108, 130, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 214, 224, 0.6), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(250, 193, 201, 0.4), transparent 30%),
+        linear-gradient(135deg, #fffafc 0%, #fdf3f5 48%, #fff9fa 100%);
+      padding: clamp(12px, 4vw, 24px);
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+      background-attachment: fixed;
+    }
+
+    /* Adornos de fondo desvanecidos */
+    body::before,
+    body::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(25px);
+      z-index: 0;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    body::before {
+      width: clamp(160px, 40vw, 240px);
+      height: clamp(160px, 40vw, 240px);
+      background: rgba(238, 125, 145, 0.15);
+      top: -30px;
+      right: -30px;
+    }
+
+    body::after {
+      width: clamp(150px, 35vw, 220px);
+      height: clamp(150px, 35vw, 220px);
+      background: rgba(255, 193, 205, 0.22);
+      bottom: -30px;
+      left: -20px;
+    }
+
+    /* Contenedor tipo Carta adaptable */
+    .card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(255,247,249,0.92));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: clamp(24px, 6vw, 36px) clamp(18px, 5vw, 30px);
+      border-radius: clamp(20px, 6vw, 28px);
+      box-shadow: var(--shadow);
+      text-align: center;
+      width: 100%;
+      max-width: 450px;
+      max-height: min(90dvh, 680px);
+      overflow-y: auto;
+      z-index: 10;
+      transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      position: relative;
+      margin: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-soft) transparent;
+    }
+
+    .card::-webkit-scrollbar {
+      width: 4px;
+    }
+    .card::-webkit-scrollbar-thumb {
+      background-color: var(--accent-soft);
+      border-radius: 4px;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(238,125,145,0.35), rgba(255,255,255,0.5), rgba(238,125,145,0.18));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Estado Oculto */
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.94) translateY(10px);
+      position: absolute;
+      visibility: hidden;
+    }
+
+    /* Textos con escalado fluido (clamp) */
+    .intro-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.8rem, 6.5vw, 2.3rem);
+      color: var(--accent);
+      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+      line-height: 1.2;
+    }
+
+    .intro-text {
+      font-size: clamp(0.9rem, 3.5vw, 1.05rem);
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* Botones Táctiles */
+    .btn-surprise {
+      display: inline-block;
+      width: 100%;
+      max-width: 280px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f2a2b1 0%, var(--accent) 100%);
+      color: white;
+      border: none;
+      padding: clamp(12px, 3.5vw, 15px) 20px;
+      font-size: clamp(0.9rem, 3.5vw, 1rem);
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(238, 125, 145, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-surprise:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--accent);
+      border: 1.5px solid rgba(238, 125, 145, 0.3);
+      margin-top: 18px;
+      box-shadow: 0 4px 12px rgba(238, 125, 145, 0.08);
+    }
+
+    .btn-secondary:active {
+      background: var(--accent-soft);
+    }
+
+    /* Etiquetas/Badges */
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(248,219,226,0.95), rgba(255,255,255,0.95));
+      color: var(--accent);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: clamp(0.72rem, 3vw, 0.82rem);
+      font-weight: 600;
+      margin-bottom: 14px;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(238,125,145,0.15);
+      max-width: 100%;
+      word-wrap: break-word;
+    }
+
+    .main-title {
+      font-size: clamp(0.95rem, 3.8vw, 1.1rem);
+      color: #3c3c3c;
+      margin-bottom: 8px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .highlight-title {
+      color: var(--accent);
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.45rem, 5.5vw, 1.8rem);
+      display: block;
+      margin-top: 6px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .divider {
+      margin: 14px auto 16px;
+      width: 50px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      border-radius: 2px;
+    }
+
+    .main-message {
+      font-size: clamp(0.88rem, 3.5vw, 1rem);
+      color: var(--muted);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .letter-icon {
+      font-size: clamp(2.3rem, 8vw, 2.9rem);
+      margin-bottom: 6px;
+      display: block;
+      animation: pulse 1.6s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1.08); opacity: 1; }
+    }
+
+    /* Animación de Corazones Flotantes */
+    .heart {
+      position: fixed;
+      bottom: -50px;
+      user-select: none;
+      pointer-events: none;
+      animation: floatUp linear forwards;
+      opacity: 0.9;
+      z-index: 1;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA 1: ENTRADA -->
+  <div id="intro-screen" class="card">
+    <h1 class="intro-title">Hola, mi ojitosss preciososss ✨</h1>
+    <p class="intro-text">¿Estás lista para tu sorpresa?</p>
+    <button class="btn-surprise" onclick="revelarSorpresa()">Ver sorpresa ❤️</button>
+  </div>
+
+  <!-- PANTALLA 2: CONTENIDO PRINCIPAL -->
+  <div id="main-screen" class="card hidden">
+    <span class="badge">💖 Felices 11 Meses 💖</span>
+    
+    <h2 class="main-title">
+      Esto es para la mujer única y especial en mi vida, la dueña de mi corazón,
+      <span class="highlight-title">siendo el hombre más afortunado de tenerte en mi vida.</span>
+    </h2>
+    
+    <div class="divider"></div>
+    
+    <p class="main-message">
+      "Porque no hay manera de que deje de pensar en ti y yo te daré lo mejor de este mundo."
+    </p>
+
+    <button class="btn-surprise btn-secondary" onclick="mostrarPantallaCarta()">Recuerda este detalle</button>
+  </div>
+
+  <!-- PANTALLA 3: RECORDATORIO DE LA CARTA FÍSICA -->
+  <div id="letter-screen" class="card hidden">
+    <span class="letter-icon">📜✨</span>
+    <span class="badge">Un mensaje súper especial</span>
+    
+    <h2 class="main-title" style="margin-top: 6px;">
+      Ah, por cierto, antes de que se me olvidep
+    </h2>
+    
+    <div class="divider"></div>
+    
+    <p class="main-message" style="font-style: normal; color: #444;">
+      Tengo guardada una <strong>cartita escrita a mano</strong> especialmente para ti, hecha con todo mi sentimiento y amor. 
+      <br><br>
+      No olvides pedírla🙈
+    </p>
+
+    <button class="btn-surprise btn-secondary" onclick="mostrarPantallaCuatro()">Otra cositaaa</button>
+  </div>
+
+  <!-- PANTALLA 4: MENSAJE (OJITOS Y ABRACITOS) -->
+  <div id="screen-4" class="card hidden">
+    <span class="letter-icon">🫂✨</span>
+    <span class="badge">El tenerte en mi vida es mi motivación día a día</span>
+    
+    <h2 class="main-title" style="margin-top: 6px;">
+      Jamás me dejes de mirar con esos ojitos tan preciosos...
+    </h2>
+    
+    <div class="divider"></div>
+    
+    <p class="main-message" style="font-weight: 600; color: #ff4b5c; font-style: normal;">
+      y esos abracitos que me reinician la vida, haciéndome sentir el hombre más feliz. ❤️
+    </p>
+
+    <button class="btn-surprise btn-secondary" onclick="mostrarPantallaCinco()">Y algo importante</button>
+  </div>
+
+  <!-- PANTALLA 5: MENSAJE FINAL -->
+  <div id="screen-5" class="card hidden">
+    <span class="letter-icon">👑✨</span>
+    <span class="badge">Jamás dejes de ser la mujer que siempre has sido para mí</span>
+    
+    <h2 class="main-title" style="margin-top: 6px;">
+      Estoy tan orgulloso de ti y de todo lo que hemos construido juntos, y no puedo esperar a seguir compartiendo momentos increíbles contigo.
+    </h2>
+    
+    <div class="divider"></div>
+    
+    <p class="main-message" style="font-weight: 600; color: #ff4b5c; font-style: normal;">
+      Jamás dejes de ser esa mujer tan especial, única y extraordinaria, jamás te vayas de mi vida. ❤️
+    </p>
+  </div>
+
+  <script>
+    function cambiarPantalla(idActual, idSiguiente) {
+      const actual = document.getElementById(idActual);
+      const siguiente = document.getElementById(idSiguiente);
+
+      actual.classList.add('hidden');
+      setTimeout(() => {
+        actual.style.display = 'none';
+        siguiente.style.display = 'block';
+        // Forzar reflujo para que la animación CSS aplique correctamente
+        void siguiente.offsetWidth;
+        siguiente.classList.remove('hidden');
+      }, 350);
+    }
+
+    function revelarSorpresa() {
+      cambiarPantalla('intro-screen', 'main-screen');
+      iniciarCorazones();
+    }
+
+    function mostrarPantallaCarta() {
+      cambiarPantalla('main-screen', 'letter-screen');
+    }
+
+    function mostrarPantallaCuatro() {
+      cambiarPantalla('letter-screen', 'screen-4');
+    }
+
+    function mostrarPantallaCinco() {
+      cambiarPantalla('screen-4', 'screen-5');
+    }
+
+    function crearCorazon() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      
+      const tiposCorazones = ['❤️', '💖', '💕', '💗', '💓', '✨'];
+      heart.innerHTML = tiposCorazones[Math.floor(Math.random() * tiposCorazones.length)];
+      
+      // Limitar la posición horizontal entre 5% y 90% para evitar scroll en móviles
+      heart.style.left = (Math.random() * 85 + 5) + 'vw';
+      
+      const size = Math.random() * 14 + 14;
+      heart.style.fontSize = size + 'px';
+      
+      const duration = Math.random() * 3 + 3;
+      heart.style.animationDuration = duration + 's';
+      
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, duration * 1000);
+    }
+
+    function iniciarCorazones() {
+      setInterval(crearCorazon, 300);
+    }
+  </script>
+</body>
+</html>
