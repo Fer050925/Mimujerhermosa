@@ -23,13 +23,25 @@ jobs:
           node -e '
           const fs = require("fs");
           const path = require("path");
-          const dir = path.join("Sorpresa");
-          const files = fs.existsSync(dir)
-            ? fs.readdirSync(dir)
-                .filter(f => f.endsWith(".html") && f.toLowerCase() !== "menu.html")
-                .sort((a, b) => a.localeCompare(b, "es"))
-            : [];
-          fs.writeFileSync(path.join(dir, "cartas.json"), JSON.stringify(files, null, 2) + "\n");
+          const baseDir = path.join("Sorpresa");
+          const results = [];
+
+          function scan(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const fullPath = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                scan(fullPath);
+              } else if (entry.isFile() && /\.html?$/i.test(entry.name)) {
+                const rel = path.relative(baseDir, fullPath).split(path.sep).join("/");
+                if (rel.toLowerCase() === "menu.html" || rel.toLowerCase() === "index.html") continue;
+                results.push(rel);
+              }
+            }
+          }
+
+          if (fs.existsSync(baseDir)) scan(baseDir);
+          results.sort((a, b) => a.localeCompare(b, "es"));
+          fs.writeFileSync(path.join(baseDir, "cartas.json"), JSON.stringify(results, null, 2) + "\n");
           '
 
       - name: Guardar cambios
