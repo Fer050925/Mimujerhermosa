@@ -63,6 +63,22 @@
 	</section>
 
 	<script>
+		
+		async function cargarCartas() {
+  try {
+    const res = await fetch("./cartas.json", { cache: "no-store" });
+    if (res.ok) {
+      const archivos = await res.json();
+      if (Array.isArray(archivos) && archivos.length > 0) {
+        renderizarCartas(archivos); // Usa aquí tu función actual que crea las tarjetas
+        return;
+      }
+    }
+  } catch (e) {
+    // Si estás en local (file://), sigue con tu lógica anterior
+  }
+  // Tu código anterior de detección local...
+}
 		const cards = document.getElementById('cards');
 		const status = document.getElementById('status');
 		const params = new URLSearchParams(location.search);
