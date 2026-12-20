@@ -102,11 +102,20 @@
 						for (const item of list) {
 							const rawPath = typeof item === 'string' ? item : item?.url;
 							if (!rawPath) continue;
+							const cleanPath = rawPath.replace(/^\.\//, '');
+							const isRoot = !cleanPath.includes('/');
 							const url = new URL(rawPath, folderUrl);
-							const fileName = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '');
+							const parts = decodeURIComponent(url.pathname).split('/').filter(Boolean);
+							const fileName = parts[parts.length - 1] || '';
 							const lower = fileName.toLowerCase();
-							if (!/\.html?$/i.test(lower) || lower === menuName || lower === 'index.html') continue;
-							const name = typeof item === 'object' && item?.name ? item.name : readableName(fileName);
+
+							if (!/\.html?$/i.test(lower)) continue;
+							if (isRoot && (lower === menuName || lower === 'index.html')) continue;
+
+							const labelSource = (lower === 'index.html' && parts.length > 1)
+								? parts[parts.length - 2]
+								: fileName;
+							const name = typeof item === 'object' && item?.name ? item.name : readableName(labelSource);
 							if (!found.has(url.href)) found.set(url.href, name);
 						}
 					}
